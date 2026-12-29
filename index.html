@@ -1,0 +1,3178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="후쿠오카 여행" />
+  <title>후쿠오카 3박 4일 가족여행 대시보드 (2027년 4월 중순 · 만 27개월)</title>
+  <!-- Leaflet Map (정식 브라우저에서 지도 탭 활성화, 오프라인/미리보기에서도 페이지 스타일은 100% 유지) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    /* ================================================================
+       100% SELF-CONTAINED CSS (외부 CSS/JS 차단 환경에서도 완벽 표시)
+    ================================================================ */
+    :root {
+      --bg: #F3F5F8;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --navy: #1B365D;
+      --navy-dark: #102340;
+      --coral: #D64F33;
+      --coral-soft: #FFF3F0;
+      --sage: #1F7A68;
+      --sage-soft: #ECF8F5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --sky: #0284C7;
+      --sky-soft: #F0F9FF;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html.large-text { font-size: 18px; }
+    body {
+      margin: 0;
+      padding: 0 0 72px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      line-height: 1.65;
+      letter-spacing: -0.015em;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    h1, h2, h3, h4, p, ul, pre { margin: 0; }
+    ul { list-style: none; padding: 0; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .text-coral { color: var(--coral); }
+    .text-sage { color: var(--sage); }
+    .text-navy { color: var(--navy); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Progressive Enhancement Visibility */
+    body:not(.js-enabled) .js-only { display: none !important; }
+    body.js-enabled .no-js-only { display: none !important; }
+    body.js-enabled .tab-panel.is-hidden { display: none !important; }
+    body.js-enabled .planb-collapsible { display: none; }
+    body.js-enabled .planb-collapsible.is-open { display: block; }
+    body.js-enabled .acc-body { display: none; }
+    body.js-enabled .acc-body.is-open { display: block; }
+
+    /* Layout Container */
+    .container {
+      width: 100%;
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    /* Preview Notice Banner (Shown only when JS is blocked, e.g. iOS QuickLook) */
+    .preview-banner {
+      background: var(--amber-soft);
+      border-bottom: 1px solid #FDE68A;
+      color: #78350F;
+      font-size: 0.8125rem;
+      padding: 10px 16px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #FFFFFF;
+      padding: 24px 0 28px;
+    }
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .hero-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge-sage {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--sage); color: #FFFFFF;
+      font-size: 0.75rem; font-weight: 800;
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .badge-glass {
+      display: inline-flex; align-items: center;
+      background: rgba(255,255,255,0.16); color: #F1F5F9;
+      font-size: 0.75rem; font-weight: 600;
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .hero h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) { .hero h1 { font-size: 1.875rem; } }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 0.8125rem;
+      color: #F8FAFC;
+    }
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    @media (min-width: 900px) { .hero-right { width: 270px; flex-shrink: 0; } }
+    .progress-card {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .progress-pct { color: #6EE7B7; }
+    .progress-track {
+      width: 100%; height: 9px; background: rgba(255,255,255,0.22);
+      border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: #34D399;
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    .progress-sub { font-size: 0.7rem; color: #CBD5E1; margin-top: 6px; }
+    .font-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: rgba(255,255,255,0.16); color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 12px; padding: 9px 14px;
+      font-size: 0.8rem; font-weight: 700;
+    }
+
+    /* Sticky Tab Navigation */
+    .tab-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.96);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .tab-nav-row {
+      display: flex; gap: 6px;
+      overflow-x: auto; padding: 10px 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tab-nav-row::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #475569;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover { background: #F1F5F9; }
+    .tab-btn.active { background: var(--navy); color: #FFFFFF; }
+
+    /* Main Content & Cards */
+    main { padding-top: 24px; }
+    .tab-panel { display: flex; flex-direction: column; gap: 22px; margin-bottom: 36px; }
+    .section-divider {
+      font-size: 1.125rem; font-weight: 800; color: var(--navy);
+      padding-bottom: 8px; border-bottom: 2px solid var(--navy);
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-pad { padding: 18px; }
+    @media (min-width: 640px) { .card-pad { padding: 24px; } }
+    .overflow-hidden { overflow: hidden; }
+
+    .section-title {
+      font-size: 1.075rem; font-weight: 800; color: var(--navy);
+      line-height: 1.35;
+    }
+    @media (min-width: 640px) { .section-title { font-size: 1.2rem; } }
+    .section-sub { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 768px) { .grid-2 { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    /* Strategy Boxes */
+    .strat-box { border-radius: 14px; padding: 15px; font-size: 0.875rem; line-height: 1.6; }
+    .strat-coral { background: var(--coral-soft); border: 1px solid rgba(214,79,51,0.22); }
+    .strat-sage { background: var(--sage-soft); border: 1px solid rgba(31,122,104,0.22); }
+    .strat-slate { background: var(--surface-soft); border: 1px solid var(--border); }
+    .strat-head { font-weight: 800; margin-bottom: 6px; font-size: 0.9rem; }
+
+    /* Filter Bars */
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-btn {
+      padding: 8px 14px; border-radius: 12px;
+      font-size: 0.8125rem; font-weight: 700;
+      background: #FFFFFF; color: #334155;
+      border: 1px solid var(--border);
+    }
+    .filter-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .filter-btn.active-coral { background: var(--coral); color: #FFFFFF; border-color: var(--coral); }
+    .filter-btn.active-sage { background: var(--sage); color: #FFFFFF; border-color: var(--sage); }
+
+    /* Itinerary Timeline */
+    .day-card { overflow: hidden; }
+    .day-header {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 18px;
+    }
+    @media (min-width: 640px) { .day-header { padding: 18px 24px; } }
+    .day-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .day-badge {
+      background: var(--navy); color: #FFFFFF;
+      font-size: 0.8rem; font-weight: 800;
+      padding: 4px 11px; border-radius: 8px;
+    }
+    .day-theme { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    @media (min-width: 640px) { .day-theme { font-size: 1.1rem; } }
+    .flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: #475569; }
+    .flow-pill { background: #FFFFFF; border: 1px solid var(--border); padding: 3px 9px; border-radius: 8px; }
+    .flow-arrow { color: #94A3B8; }
+    .day-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 640px) { .day-body { padding: 22px; gap: 16px; } }
+
+    .timeline-item {
+      display: flex; flex-direction: column; gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--sage);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+    @media (min-width: 640px) {
+      .timeline-item { flex-direction: row; gap: 20px; padding: 18px 20px; }
+    }
+    .timeline-item.type-move { border-left-color: var(--sky); }
+    .timeline-item.type-food { border-left-color: var(--coral); }
+    .timeline-item.type-spot { border-left-color: var(--sage); }
+    .timeline-item.type-rest { border-left-color: var(--indigo); }
+
+    .timeline-left {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    @media (min-width: 640px) {
+      .timeline-left { width: 132px; flex-shrink: 0; flex-direction: column; align-items: flex-start; }
+    }
+    .time-text { font-size: 0.875rem; font-weight: 800; color: var(--navy); }
+    .type-pill { font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 7px; }
+    .type-pill.type-move { background: var(--sky-soft); color: var(--sky); }
+    .type-pill.type-food { background: var(--coral-soft); color: var(--coral); }
+    .type-pill.type-spot { background: var(--sage-soft); color: var(--sage); }
+    .type-pill.type-rest { background: var(--indigo-soft); color: var(--indigo); }
+
+    .timeline-body { flex: 1; min-width: 0; }
+    .item-title { font-size: 1rem; font-weight: 800; color: #0F172A; line-height: 1.4; margin-bottom: 8px; }
+    .point-list { display: flex; flex-direction: column; gap: 5px; font-size: 0.875rem; color: #334155; }
+    .point-list li { display: flex; gap: 7px; align-items: flex-start; }
+    .point-list .dot { color: #94A3B8; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      font-size: 0.75rem; font-weight: 600; color: #334155;
+      background: #F1F5F9; border: 1px solid #E2E8F0;
+      padding: 4px 10px; border-radius: 8px;
+    }
+    .chip-warn { background: var(--coral-soft); color: var(--coral); border-color: rgba(214,79,51,0.25); }
+    .planb-btn {
+      margin-top: 10px;
+      font-size: 0.75rem; font-weight: 700; color: var(--navy);
+      background: var(--amber-soft); border: 1px solid #FCD34D;
+      padding: 6px 12px; border-radius: 9px;
+    }
+    .planb-box {
+      margin-top: 10px;
+      background: var(--amber-soft); border: 1px solid #FDE68A;
+      border-radius: 11px; padding: 11px 13px;
+      font-size: 0.85rem; color: #78350F; line-height: 1.55;
+    }
+
+    /* Map Tab */
+    .map-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 960px) { .map-grid { grid-template-columns: 2fr 1fr; align-items: start; } }
+    #travel-map { width: 100%; height: 420px; background: #E2E8F0; z-index: 10; }
+    @media (min-width: 640px) { #travel-map { height: 540px; } }
+    .map-legend {
+      padding: 12px 16px; background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.75rem; color: #475569; font-weight: 600;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+    .place-list-box { max-height: 580px; overflow-y: auto; }
+    .place-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 16px; border-bottom: 1px solid #F1F5F9;
+      width: 100%; text-align: left;
+    }
+    .place-row:last-child { border-bottom: none; }
+    .place-row.active { background: var(--sage-soft); }
+    .place-dot {
+      flex-shrink: 0; width: 32px; height: 32px; border-radius: 999px;
+      color: #FFFFFF; font-size: 0.875rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+    .place-info { flex: 1; min-width: 0; }
+    .place-day { font-size: 0.7rem; font-weight: 800; }
+    .place-name { font-size: 0.875rem; font-weight: 800; color: var(--navy); margin-top: 1px; }
+    .place-note { font-size: 0.78rem; color: #475569; margin-top: 3px; line-height: 1.45; }
+    .gmap-link {
+      display: inline-block; margin-top: 6px;
+      font-size: 0.75rem; font-weight: 700; color: #FFFFFF;
+      background: var(--navy); padding: 4px 10px; border-radius: 7px; text-decoration: none;
+    }
+    .custom-pin {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 2.5px solid #FFFFFF; box-shadow: 0 3px 10px rgba(15,23,42,0.28);
+      font-size: 16px; color: #FFFFFF; font-weight: 800;
+    }
+    .custom-pin-step {
+      position: absolute; top: -6px; right: -6px;
+      width: 20px; height: 20px; border-radius: 999px;
+      background: var(--navy-dark); color: #FFFFFF; border: 2px solid #FFFFFF;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Hotels & Tables */
+    .hotel-card-1 { border: 2px solid var(--sage); }
+    .bullet-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 0.875rem; color: #334155; }
+    .bullet-list li { display: flex; gap: 8px; align-items: flex-start; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .scroll-hint { font-size: 0.72rem; color: var(--text-muted); padding: 8px 16px 0; }
+    @media (min-width: 768px) { .scroll-hint { display: none; } }
+    table.cmp-table { width: 100%; border-collapse: collapse; min-width: 600px; text-align: left; font-size: 0.875rem; }
+    table.cmp-table th {
+      background: var(--surface-soft); padding: 13px 16px;
+      border-bottom: 1px solid var(--border); font-weight: 800; color: #475569;
+    }
+    table.cmp-table td {
+      padding: 14px 16px; border-bottom: 1px solid #EEF2F6; vertical-align: top;
+    }
+    table.cmp-table tr:last-child td { border-bottom: none; }
+    .row-highlight { background: rgba(255,243,240,0.55); }
+    .row-sage { background: rgba(236,248,245,0.55); }
+
+    /* Templates & Copy Boxes */
+    .spec-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .tpl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .copy-btn {
+      flex-shrink: 0; background: var(--navy); color: #FFFFFF;
+      font-size: 0.75rem; font-weight: 700; padding: 7px 12px; border-radius: 10px;
+    }
+    .copy-btn.sage { background: var(--sage); }
+    pre.tpl-pre {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 11px;
+      padding: 13px; font-family: inherit; font-size: 0.8125rem;
+      color: #1E293B; white-space: pre-wrap; word-break: break-word; line-height: 1.6;
+    }
+
+    /* Dining 4-Spec Mini Grid */
+    .mini-spec-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+    @media (min-width: 480px) { .mini-spec-grid { grid-template-columns: repeat(2, 1fr); } }
+    .mini-spec {
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; font-size: 0.78rem;
+    }
+    .mini-spec-lbl { color: #94A3B8; font-weight: 700; margin-bottom: 2px; }
+    .mini-spec-val { font-weight: 800; color: #0F172A; }
+    .tel-link {
+      flex-shrink: 0; display: inline-block; text-decoration: none;
+      background: #FFFFFF; border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 10px; font-size: 0.75rem; font-weight: 800; color: var(--navy);
+    }
+
+    /* Restaurant Backup Cards */
+    .rest-card {
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .rest-new { border-color: rgba(31,122,104,0.4); }
+    .rest-warn { background: var(--coral-soft); border-color: rgba(214,79,51,0.3); }
+    .rest-area { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+    .rest-name { font-size: 1rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .rest-warn .rest-name { color: var(--coral); }
+    .rest-desc { font-size: 0.85rem; color: #334155; margin-top: 6px; line-height: 1.55; }
+    .r-badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .r-badge {
+      font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+      background: var(--sage-soft); color: var(--sage);
+    }
+    .r-badge-solid { background: var(--sage); color: #FFFFFF; }
+    .r-badge-warn { background: var(--coral); color: #FFFFFF; }
+
+    /* Checklist */
+    .add-form { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #F1F5F9; }
+    @media (min-width: 640px) { .add-form { flex-direction: row; } }
+    .form-input {
+      padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface-soft); font-size: 0.875rem; color: var(--text);
+    }
+    .form-input.grow { flex: 1; }
+    .btn-primary {
+      background: var(--navy); color: #FFFFFF; font-size: 0.875rem; font-weight: 700;
+      padding: 10px 18px; border-radius: 11px; flex-shrink: 0;
+    }
+    .check-cat-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; background: var(--surface-soft); border-bottom: 1px solid var(--border);
+    }
+    .check-cat-title { font-size: 0.95rem; font-weight: 800; color: var(--navy); }
+    .check-count {
+      font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 8px;
+      background: #FFFFFF; border: 1px solid var(--border); color: #475569;
+    }
+    .check-count.all-done { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 18px; border-bottom: 1px solid #F1F5F9;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-label { display: flex; align-items: flex-start; gap: 12px; flex: 1; cursor: pointer; }
+    .check-input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--sage); flex-shrink: 0; }
+    .check-text { font-size: 0.9rem; color: #1E293B; line-height: 1.5; }
+    .check-text.done { text-decoration: line-through; color: #94A3B8; }
+
+    /* Logistics / WiFi / Budget / Accordions */
+    .wifi-box {
+      background: var(--navy); color: #FFFFFF; border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    @media (min-width: 768px) { .wifi-box { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .wifi-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .wifi-chip {
+      background: rgba(255,255,255,0.12); padding: 6px 11px; border-radius: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem;
+      word-break: break-all;
+    }
+    .budget-total {
+      background: var(--navy); color: #FFFFFF; border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    @media (min-width: 640px) { .budget-total { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .fx-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 12px; font-size: 0.875rem; font-weight: 700;
+    }
+    .fx-input {
+      width: 78px; text-align: right; font-weight: 800; font-size: 0.95rem;
+      color: var(--navy); background: #FFFFFF; border: 1px solid #CBD5E1;
+      border-radius: 8px; padding: 4px 8px;
+    }
+    .acc-item { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .acc-head {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; background: var(--surface-soft); text-align: left;
+    }
+    .acc-left { display: flex; align-items: center; gap: 10px; }
+    .acc-num {
+      background: var(--navy); color: #FFFFFF; font-size: 0.75rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 6px; flex-shrink: 0;
+    }
+    .acc-title { font-size: 0.9rem; font-weight: 800; color: var(--navy); }
+    .acc-body { padding: 14px 16px; background: #FFFFFF; border-top: 1px solid var(--border); font-size: 0.875rem; color: #334155; line-height: 1.65; }
+
+    /* Toast & Modal */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 14px);
+      z-index: 60; opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast-pill {
+      background: var(--navy-dark); color: #FFFFFF;
+      font-size: 0.85rem; font-weight: 700; padding: 12px 20px; border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.28); white-space: nowrap;
+    }
+    #reset-modal {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(15,23,42,0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #reset-modal.open { display: flex; }
+    .modal-box { background: #FFFFFF; border-radius: 18px; max-width: 360px; width: 100%; padding: 22px; }
+
+    /* Shopping Cards */
+    .shop-card {
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .shop-card.bought { background: #F8FAFC; opacity: 0.72; }
+    .shop-card.bought .shop-name { text-decoration: line-through; color: #94A3B8; }
+    .shop-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .shop-check-wrap { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; flex: 1; }
+    .shop-where { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .shop-name { font-size: 0.98rem; font-weight: 800; color: var(--navy); margin-top: 2px; line-height: 1.35; }
+    .shop-price {
+      flex-shrink: 0; font-size: 0.78rem; font-weight: 800; color: var(--sage);
+      background: var(--sage-soft); padding: 4px 9px; border-radius: 8px;
+    }
+    .shop-tip { font-size: 0.84rem; color: #334155; line-height: 1.55; }
+
+    /* Hotel Cost Estimate Box */
+    .cost-pill-box {
+      margin-top: 14px; padding: 13px 15px; border-radius: 12px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 0.83rem; display: flex; flex-direction: column; gap: 6px;
+    }
+    .cost-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cost-total-row {
+      margin-top: 4px; padding-top: 8px; border-top: 1px dashed #CBD5E1;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; color: var(--navy); font-size: 0.9rem;
+    }
+
+    /* Grand Total Budget Controls */
+    .budget-controls {
+      display: grid; grid-template-columns: 1fr; gap: 10px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    @media (min-width: 768px) { .budget-controls { grid-template-columns: repeat(3, 1fr); } }
+    .ctrl-item { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; font-weight: 700; color: #475569; }
+    .ctrl-input {
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid #CBD5E1;
+      background: #FFFFFF; font-size: 0.88rem; font-weight: 800; color: var(--navy);
+    }
+    .grand-total-box {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #FFFFFF; border-radius: 18px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .grand-split { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .grand-split { grid-template-columns: repeat(2, 1fr); } }
+    .grand-subcard {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 12px 14px; font-size: 0.82rem;
+    }
+
+    /* Live GPS User Marker (Pulsing Blue Dot) */
+    .gps-dot-wrap { position: relative; width: 20px; height: 20px; }
+    .gps-dot-core {
+      position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+      border-radius: 999px; background: #2563EB; border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.7);
+    }
+    .gps-dot-pulse {
+      position: absolute; top: 0; left: 0; width: 20px; height: 20px;
+      border-radius: 999px; background: rgba(37, 99, 235, 0.35);
+      animation: gpsPulse 1.8s ease-out infinite;
+    }
+    @keyframes gpsPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .gps-status-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;
+      border-radius: 12px; padding: 9px 13px; font-size: 0.8rem; font-weight: 700; margin-top: 10px;
+    }
+    .gps-status-bar.active { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- Shown ONLY when opened in JS-blocked preview (e.g. iOS Files / KakaoTalk QuickLook) -->
+  <div class="preview-banner no-js-only">
+    📱 <strong>모바일 미리보기 모드</strong>로 열렸습니다. 전체 일정·숙소·식당·체크리스트·구글지도 링크를 아래로 스크롤해 모두 확인하실 수 있습니다. (탭 전환·인터랙티브 지도는 Chrome/Safari 브라우저에서 동작합니다)
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"><div class="toast-pill"><span id="toast-icon">✅</span> <span id="toast-msg">복사되었습니다.</span></div></div>
+
+  <!-- Reset Modal -->
+  <div id="reset-modal">
+    <div class="modal-box">
+      <h3 class="section-title" style="margin-bottom:8px;">체크리스트를 초기화할까요?</h3>
+      <p style="font-size:0.875rem;color:#475569;margin-bottom:20px;">체크 상태와 직접 추가한 항목이 모두 기본값으로 되돌아갑니다.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="filter-btn" onclick="closeResetModal()">취소</button>
+        <button type="button" class="filter-btn active-coral" onclick="confirmResetChecklist()">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="hero-badges">
+          <span class="badge-sage">🌼 4월 중순 네모필라 절정 · 골든위크(4/29~) 전</span>
+          <span class="badge-glass">2027년 4월 중순 (금~월 · 예: 4/16~19)</span>
+        </div>
+        <h1>후쿠오카 3박 4일 가족여행 대시보드</h1>
+        <div class="hero-meta">
+          <span class="meta-pill">👨‍👩‍👧 성인 2 + 만 27개월 (25.01생, 만 2세)</span>
+          <span class="meta-pill">✈️ 대구국제공항 직항</span>
+          <span class="meta-pill">🏨 하카타역 치쿠시구치</span>
+        </div>
+      </div>
+
+      <div class="hero-right js-only">
+        <div class="progress-card">
+          <div class="progress-top">
+            <span>여행 준비 진행률</span>
+            <span id="header-progress-text" class="progress-pct tabular-nums">0% (0/27)</span>
+          </div>
+          <div class="progress-track"><div id="header-progress-bar" class="progress-fill"></div></div>
+          <div class="progress-sub">체크리스트 자동 저장 연동</div>
+        </div>
+        <button type="button" onclick="toggleFontSize()" id="font-toggle-btn" class="font-btn">
+          🔍 <span id="font-toggle-label">글자 크게 보기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Tab Navigation -->
+  <nav class="tab-nav">
+    <div class="container">
+      <div class="tab-nav-row">
+        <a href="#tab-itinerary" onclick="switchTab('itinerary'); return false;" id="tab-btn-itinerary" class="tab-btn active">📅 3박 4일 일정</a>
+        <a href="#tab-map" onclick="switchTab('map'); return false;" id="tab-btn-map" class="tab-btn">🗺️ 여행 지도</a>
+        <a href="#tab-hotels" onclick="switchTab('hotels'); return false;" id="tab-btn-hotels" class="tab-btn">🏨 숙소 비교</a>
+        <a href="#tab-dining" onclick="switchTab('dining'); return false;" id="tab-btn-dining" class="tab-btn">🍽️ 식당 &amp; 예약</a>
+        <a href="#tab-shopping" onclick="switchTab('shopping'); return false;" id="tab-btn-shopping" class="tab-btn">🛍️ 쇼핑 리스트</a>
+        <a href="#tab-checklist" onclick="switchTab('checklist'); return false;" id="tab-btn-checklist" class="tab-btn">✅ 준비 체크리스트</a>
+        <a href="#tab-logistics" onclick="switchTab('logistics'); return false;" id="tab-btn-logistics" class="tab-btn">✈️ 교통·면세·예산</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- =========================================================
+         TAB 1: 3박 4일 일정
+    ========================================================== -->
+    <section id="tab-itinerary" class="tab-panel">
+      <div class="card card-pad">
+        <h2 class="section-title" style="margin-bottom:14px;">🎯 이번 여행 핵심 전략 3가지</h2>
+        <div class="grid-3">
+          <div class="strat-box strat-coral">
+            <div class="strat-head text-coral">① 만 2세(27개월) 비용 기준</div>
+            항공은 <strong>소아 좌석 발권</strong>, 출국세는 <strong>3인(9,000엔)</strong> 부과됩니다. 대신 마린월드·해변공원·페리·호텔 동반취침/조식은 무료입니다.
+          </div>
+          <div class="strat-box strat-sage">
+            <div class="strat-head text-sage">② 봄꽃 절정 + 평일 정식 배치</div>
+            <strong>아카라쿠(금)·우오쿠라(월)</strong> 평일 점심을 챙기고, 4월 무휴인 <strong>우미노나카미치 네모필라·동물의 숲</strong>을 일요일 메인으로 둡니다.
+          </div>
+          <div class="strat-box strat-slate">
+            <div class="strat-head text-navy">③ 낮잠 90분 + 최신 실내 스팟</div>
+            매일 <strong>60~90분 낮잠</strong> 리듬을 지키면서 텐진 신상 <strong>원빌딩</strong>과 라라포트 <strong>오모차 미술관(0~2세 전용)</strong>을 동선에 넣었습니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar js-only">
+        <button type="button" onclick="filterDays('all')" data-day-filter="all" class="filter-btn day-filter-btn active">전체 보기</button>
+        <button type="button" onclick="filterDays('day1')" data-day-filter="day1" class="filter-btn day-filter-btn">Day 1 (금)</button>
+        <button type="button" onclick="filterDays('day2')" data-day-filter="day2" class="filter-btn day-filter-btn">Day 2 (토)</button>
+        <button type="button" onclick="filterDays('day3')" data-day-filter="day3" class="filter-btn day-filter-btn">Day 3 (일)</button>
+        <button type="button" onclick="filterDays('day4')" data-day-filter="day4" class="filter-btn day-filter-btn">Day 4 (월)</button>
+      </div>
+
+      <div id="itinerary-list" style="display:flex;flex-direction:column;gap:20px;">
+        
+      <article class="card day-card" data-day="day1">
+        <div class="day-header">
+          <div class="day-title-row">
+            <span class="day-badge">Day 1 (금)</span>
+            <h3 class="day-theme">입국 · 아카라쿠 평일 오픈런 · 하카타 실내</h3>
+          </div>
+          <div class="flow-row"><span class="flow-pill">대구 직항</span> <span class="flow-arrow">→</span> <span class="flow-pill">호텔 짐보관</span> <span class="flow-arrow">→</span> <span class="flow-pill">아카라쿠(점심)</span> <span class="flow-arrow">→</span> <span class="flow-pill">낮잠 90분</span> <span class="flow-arrow">→</span> <span class="flow-pill">캐널시티</span> <span class="flow-arrow">→</span> <span class="flow-pill">하나미도리(저녁)</span></div>
+        </div>
+        <div class="day-body">
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">08:20 → 09:25</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">대구국제공항 출발(TW213) → 후쿠오카 도착</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>만 27개월(만 2세)이므로 소아 좌석 발권 + 출국세 3인(9,000엔) 적용</span></li><li><span class="dot">•</span><span>3월 말 하계 스케줄 전환 시 시간 변동 가능 (10:05 출발이면 점심 13:00 조정)</span></li><li><span class="dot">•</span><span>대구공항 저공해 1·2종 50% 감면 시 금~월 주차비 약 26,000~29,000원</span></li></ul>
+            <div class="chip-row"><span class="chip ">비행 1시간 5분</span><span class="chip ">소아 좌석 배정</span><span class="chip ">주차 50% 감면</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">10:15</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">공항 → 호텔 택시 이동 &amp; 짐 보관</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>국제선 1층 1번 출구 좌측 택시 승강장 이용</span></li><li><span class="dot">•</span><span>환승 없이 하카타역 치쿠시구치 호텔로 직행해 캐리어 보관</span></li></ul>
+            <div class="chip-row"><span class="chip ">약 15~20분</span><span class="chip ">1,500~2,000엔</span><span class="chip ">환승 제로</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-food">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">11:30</div>
+            <span class="type-pill type-food">🍽️ 식사</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">점심: 아카라쿠 오픈런 (호텔 클리오 코트 3F)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>전 좌석 완전 개별실 · 평일 정식 2,500~3,000엔 (L.O. 14:00)</span></li><li><span class="dot">•</span><span>어린이 런치 1,500엔은 2일 전 사전 예약 필수</span></li><li><span class="dot">•</span><span>결제 주의: 라쿠텐·d·au페이 불가 (신용카드/현금 사용)</span></li></ul>
+            <div class="chip-row"><span class="chip ">예약 092-472-1115</span><span class="chip ">완전 개별실</span><span class="chip ">평일 특가</span></div>
+            
+          <button type="button" class="planb-btn js-only" onclick="togglePlanBInline('day1-pb-2')">🛡️ 플랜 B 보기 ▾</button>
+          <div id="day1-pb-2" class="planb-box planb-collapsible"><strong class="text-coral">플랜 B:</strong> 10시 이후 출발 편이거나 연착 시 13:00 예약으로 조정하세요. 13:30 이후 도착 예상 시 즉시 전화 확인 후 킷테 9F [오봉데고항] 또는 쿠우텐 10F [와하치]로 전환합니다.</div>
+        
+          </div>
+        </div>
+      
+        <div class="timeline-item type-rest">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">13:30</div>
+            <span class="type-pill type-rest">😴 휴식</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">호텔 체크인 &amp; 아이 낮잠 휴식 (60~90분)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>새벽 기상과 이동 피로를 풀어 저녁 컨디션을 확보하는 핵심 시간</span></li><li><span class="dot">•</span><span>15시 체크인 전이라면 조기 체크인 사전 문의 또는 하카타역 유모차 낮잠 활용</span></li></ul>
+            <div class="chip-row"><span class="chip ">미야코 호텔 하카타</span><span class="chip ">낮잠 60~90분</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">16:00</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">캐널시티 하카타</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>분수쇼 구경 및 실내 쇼핑몰 산책 (매일 10:00~21:00)</span></li><li><span class="dot">•</span><span>엘리베이터·수유실 동선이 쾌적하고 4월엔 야외 광장도 선선함</span></li></ul>
+            <div class="chip-row"><span class="chip ">도보 10~15분</span><span class="chip ">기본요금 택시 추천</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-food">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">18:00</div>
+            <span class="type-pill type-food">🍽️ 식사</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">저녁: 하카타 하나미도리 기온점</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>담백한 닭고기 전골(미즈타키) — 맑은 육수와 살코기를 아이와 나누기 최적</span></li><li><span class="dot">•</span><span>월~토 17:00~23:00 운영 · 개별실 사전 예약 권장</span></li></ul>
+            <div class="chip-row"><span class="chip ">기온역 인근</span><span class="chip ">개별실 · 사전예약</span></div>
+            
+          <button type="button" class="planb-btn js-only" onclick="togglePlanBInline('day1-pb-5')">🛡️ 플랜 B 보기 ▾</button>
+          <div id="day1-pb-5" class="planb-box planb-collapsible"><strong class="text-coral">플랜 B:</strong> 닭 전골 대신 장어·소고기를 원하시면 나카스카와바타 [히츠마부시 빈쵸](사전예약) 또는 [하카타규 마부시 무사시]로 대체할 수 있습니다.</div>
+        
+          </div>
+        </div>
+      </div>
+      </article>
+    
+
+      <article class="card day-card" data-day="day2">
+        <div class="day-header">
+          <div class="day-title-row">
+            <span class="day-badge">Day 2 (토)</span>
+            <h3 class="day-theme">호빵맨 박물관 · 봄 호수 피크닉 · 텐진 신상몰</h3>
+          </div>
+          <div class="flow-row"><span class="flow-pill">호빵맨 박물관</span> <span class="flow-arrow">→</span> <span class="flow-pill">웨스트/빈쵸</span> <span class="flow-arrow">→</span> <span class="flow-pill">낮잠</span> <span class="flow-arrow">→</span> <span class="flow-pill">오호리 공원</span> <span class="flow-arrow">→</span> <span class="flow-pill">원 후쿠오카 빌딩</span> <span class="flow-arrow">→</span> <span class="flow-pill">하치베(저녁)</span></div>
+        </div>
+        <div class="day-body">
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">10:00</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">후쿠오카 호빵맨 어린이 박물관 (오픈런)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>매일 10:00~17:00 (최종입장 16:00) · 날씨 무관 완벽한 실내 공간</span></li><li><span class="dot">•</span><span>만 1세 이상 성인 동일 요금 (날짜별 2,000~2,200엔 × 3인)</span></li></ul>
+            <div class="chip-row"><span class="chip ">사전 웹티켓 권장</span><span class="chip ">약 2시간 활동</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-food">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">12:30</div>
+            <span class="type-pill type-food">🍽️ 식사</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">점심: 웨스트 기온점 우동 (또는 히츠마부시 빈쵸)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>웨스트(11:00~23:00): 부드러운 면·육수, 교통IC 불가(현금/PayPay 준비)</span></li><li><span class="dot">•</span><span>특별한 점심을 원하면 박물관 도보권 [히츠마부시 빈쵸](사전예약) 추천</span></li></ul>
+            <div class="chip-row"><span class="chip ">박물관 도보권</span><span class="chip chip-warn">⚠️ 웨스트 현금/PayPay</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-rest">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">13:30</div>
+            <span class="type-pill type-rest">😴 휴식</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">호텔 복귀 낮잠 또는 유모차 낮잠</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>오전 활동량이 크므로 60~90분 충분한 수면 유도</span></li></ul>
+            <div class="chip-row"><span class="chip ">컨디션 따라 선택</span><span class="chip ">낮잠 60~90분</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">15:00</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">오호리 공원 봄 피크닉 + 앤드로컬스</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>평탄한 호수 산책로(얇은 가디건·돗자리 추천) · 바로 옆 마이즈루 공원 연계 가능</span></li><li><span class="dot">•</span><span>앤드로컬스(화~일 09:00~18:30, 월 휴무)에서 말차·유부초밥 휴식</span></li></ul>
+            <div class="chip-row"><span class="chip ">오호리공원역</span><span class="chip ">월요일 휴무 회피</span><span class="chip ">봄 피크닉 최적</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">16:30</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">텐진 원 후쿠오카 빌딩 (ONE FUKUOKA BLDG.)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>2025년 4월 텐진역 직결로 오픈한 최신 랜드마크 (넓고 쾌적한 유모차 동선)</span></li><li><span class="dot">•</span><span>츠타야 북스 · 아코메야 도쿄 · 카페 키츠네 등 쇼핑 및 커피 타임</span></li></ul>
+            <div class="chip-row"><span class="chip ">✨ 2025.04 신상 스팟</span><span class="chip ">텐진역 직결</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-food">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">17:45</div>
+            <span class="type-pill type-food">🍽️ 식사</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">저녁: Yakitori Hachibei (솔라리아 플라자 6F)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>소파 벤치 옆에 유모차를 접지 않고 그대로 배치 가능</span></li><li><span class="dot">•</span><span>쇼핑몰 내 수유실·화장실 인접 · 원빌딩에서 도보 3분 거리</span></li></ul>
+            <div class="chip-row"><span class="chip ">디너 17:00~23:00</span><span class="chip ">사전 예약 권장</span><span class="chip ">유모차 그대로 OK</span></div>
+            
+          </div>
+        </div>
+      </div>
+      </article>
+    
+
+      <article class="card day-card" data-day="day3">
+        <div class="day-header">
+          <div class="day-title-row">
+            <span class="day-badge">Day 3 (일)</span>
+            <h3 class="day-theme">4월 중순 하이라이트: 페리 · 수족관 · 네모필라 &amp; 동물의 숲</h3>
+          </div>
+          <div class="flow-row"><span class="flow-pill">우미나카 페리</span> <span class="flow-arrow">→</span> <span class="flow-pill">마린월드</span> <span class="flow-arrow">→</span> <span class="flow-pill">네모필라·동물의 숲</span> <span class="flow-arrow">→</span> <span class="flow-pill">택시 복귀·낮잠</span> <span class="flow-arrow">→</span> <span class="flow-pill">다이토엔(저녁)</span></div>
+        </div>
+        <div class="day-body">
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">09:35 → 10:25</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">하카타 부두 → 우미나카 라인 고속선 페리</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>호텔→하카타 부두 택시 10분 후 10:05 출항 페리 탑승 (10:25 도착)</span></li><li><span class="dot">•</span><span>4월 쾌적한 바닷바람 + 배 타기 체험 · 유모차 탑승 가능</span></li></ul>
+            <div class="chip-row"><span class="chip ">페리 약 20분</span><span class="chip ">성인 1,300엔 · 유아 무료</span><span class="chip ">당일 운항 확인</span></div>
+            
+          <button type="button" class="planb-btn js-only" onclick="togglePlanBInline('day3-pb-0')">🛡️ 플랜 B 보기 ▾</button>
+          <div id="day3-pb-0" class="planb-box planb-collapsible"><strong class="text-coral">플랜 B:</strong> 파도나 기상 악화로 페리 운휴 시 하카타역에서 JR 열차(가시이역 환승, 약 35~45분, 성인 560엔)로 전환하세요.</div>
+        
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">10:30</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">마린월드 우미노나카미치 (4월 하절기 운영)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>4월 영업시간 09:30~17:30 (최종입장 16:30) · 돌고래·바다사자 쇼 관람</span></li><li><span class="dot">•</span><span>만 3세 미만 무료이므로 만 27개월 아이는 무료 입장!</span></li></ul>
+            <div class="chip-row"><span class="chip ">성인 2,500엔</span><span class="chip ">🎉 만 3세 미만 무료</span><span class="chip ">수족관 내 가벼운 점심</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">12:45</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">우미노나카미치 해변공원: 네모필라 &amp; 동물의 숲</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>4월 중순 절정! 100만 송이 푸른 네모필라(꽃의 언덕) + 카피바라·캥거루 [동물의 숲]</span></li><li><span class="dot">•</span><span>3~5월 플라워 피크닉 기간엔 휴무일 없이 매일 운영 (09:30~17:30)</span></li><li><span class="dot">•</span><span>부지가 매우 넓어 유모차 + 공원 내 셔틀/패밀리 자전거 활용 권장</span></li></ul>
+            <div class="chip-row"><span class="chip ">성인 450엔 · 유아 무료</span><span class="chip ">🌼 4월 무휴</span><span class="chip ">핵심 포토 스팟</span></div>
+            
+          <button type="button" class="planb-btn js-only" onclick="togglePlanBInline('day3-pb-2')">🛡️ 플랜 B 보기 ▾</button>
+          <div id="day3-pb-2" class="planb-box planb-collapsible"><strong class="text-coral">플랜 B:</strong> 우천·강풍 시 해변공원은 생략하고 하카타로 조기 복귀해 [킷테·쿠우텐] 실내 코스 또는 보스 이 조 5F [팀랩 포레스트](3세↓ 무료, 어둡고 유모차 불가→아기띠 필수)로 전환하세요.</div>
+        
+          </div>
+        </div>
+      
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">14:45</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">오후 직행 택시 복귀 → 호텔 낮잠 휴식</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>아이 피로가 누적되는 낮잠 타이밍에 맞춰 환승 없이 호텔 침대까지 직행</span></li></ul>
+            <div class="chip-row"><span class="chip ">약 30~40분</span><span class="chip ">5,000~6,500엔+</span><span class="chip ">체력 세이브</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-food">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">18:00</div>
+            <span class="type-pill type-food">🍽️ 식사</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">저녁: 다이토엔 본점 (야키니쿠)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>연중무휴 · 주말 11:30~23:00 브레이크타임 없음 (평일 14:30~16:00 휴게)</span></li><li><span class="dot">•</span><span>아이에게는 간장 베이스 부드러운 고기 + 흰쌀밥 조합 추천</span></li></ul>
+            <div class="chip-row"><span class="chip ">기온·카미카와바타</span><span class="chip ">사전 예약 필수</span></div>
+            
+          </div>
+        </div>
+      </div>
+      </article>
+    
+
+      <article class="card day-card" data-day="day4">
+        <div class="day-header">
+          <div class="day-title-row">
+            <span class="day-badge">Day 4 (월)</span>
+            <h3 class="day-theme">우오쿠라 오픈런 · 오모차 미술관 · 라라포트 · 귀국</h3>
+          </div>
+          <div class="flow-row"><span class="flow-pill">체크아웃</span> <span class="flow-arrow">→</span> <span class="flow-pill">우오쿠라(점심)</span> <span class="flow-arrow">→</span> <span class="flow-pill">오모차 미술관</span> <span class="flow-arrow">→</span> <span class="flow-pill">아카짱혼포</span> <span class="flow-arrow">→</span> <span class="flow-pill">공항 면세확인</span> <span class="flow-arrow">→</span> <span class="flow-pill">귀국</span></div>
+        </div>
+        <div class="day-body">
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">10:45</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">호텔 체크아웃 &amp; 프런트 짐 보관</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>미야코 호텔 투숙 시 로비에 짐을 맡기고 엘리베이터로 2층 우오쿠라 직행</span></li></ul>
+            <div class="chip-row"><span class="chip ">최소 동선</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-food">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">11:00</div>
+            <span class="type-pill type-food">🍽️ 식사</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">점심: 우오쿠라 오픈런 (미야코 호텔 2F)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>평일 한정 정식 2,200엔 / 활오징어 4,400엔 / 와규 3,960엔</span></li><li><span class="dot">•</span><span>어린이 고젠 1,320엔 (박스형) · 개별실은 전화로 사전 확약 권장</span></li></ul>
+            <div class="chip-row"><span class="chip ">예약 092-433-5214</span><span class="chip ">평일 정식</span><span class="chip ">연중무휴</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">12:15</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">짐 수령 → 택시로 라라포트 후쿠오카 직행</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>도착 직후 대형 코인라커에 캐리어 보관 → 호텔 왕복 없는 일직선 귀국 동선</span></li></ul>
+            <div class="chip-row"><span class="chip ">택시 15~20분</span><span class="chip ">대형 코인라커</span></div>
+            
+          <button type="button" class="planb-btn js-only" onclick="togglePlanBInline('day4-pb-2')">🛡️ 플랜 B 보기 ▾</button>
+          <div id="day4-pb-2" class="planb-box planb-collapsible"><strong class="text-coral">플랜 B:</strong> 대형 코인라커 만석 시 도착 직후 1층 인포메이션에서 임시 수하물 보관 가능 구역을 먼저 확인하세요.</div>
+        
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">12:45 ~ 14:15</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">후쿠오카 오모차 미술관 (라라포트 내)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>0·1·2세 전용 [아기 목육 광장] 분리 운영 → 만 27개월 아이 만족도 최상</span></li><li><span class="dot">•</span><span>따뜻한 원목 장난감 체험 공간 (10:00~17:00, 재입장 불가)</span></li></ul>
+            <div class="chip-row"><span class="chip ">✨ 0~2세 전용관</span><span class="chip ">온라인 성인 1,600 / 아동 1,200엔</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-spot">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">14:15 ~ 16:00</div>
+            <span class="type-pill type-spot">🎡 관광</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">아카짱혼포(3F) · 건담파크 · 푸드 포레스트 키즈존</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>3층 아카짱혼포 집중 쇼핑 + 실물 건담 촬영 + 3층 푸드 포레스트 간식/휴식</span></li><li><span class="dot">•</span><span>면세 구매품은 미개봉 상태로 캐리어 맨 위에 따로 분리해 패킹!</span></li></ul>
+            <div class="chip-row"><span class="chip chip-warn">⚠️ 면세품 캐리어 맨 위</span><span class="chip ">수유실·키즈존 완비</span></div>
+            
+          </div>
+        </div>
+      
+        <div class="timeline-item type-move">
+          <div class="timeline-left">
+            <div class="time-text tabular-nums">16:00 → 20:00</div>
+            <span class="type-pill type-move">✈️ 이동</span>
+          </div>
+          <div class="timeline-body">
+            <h4 class="item-title">공항 출발 → 면세 반출 확인 → 귀국 (TW216)</h4>
+            <ul class="point-list"><li><span class="dot">•</span><span>16:00~16:15 라라포트 1F 택시 출발 (20~30분, 약 2,500~3,500엔)</span></li><li><span class="dot">•</span><span>수하물 위탁 전 국제선 3F 단말기 또는 전용 Wi-Fi 반출 확인 필수!</span></li><li><span class="dot">•</span><span>20:00 후쿠오카 출발 → 21:15 대구국제공항 도착</span></li></ul>
+            <div class="chip-row"><span class="chip chip-warn">⚠️ 위탁 전 면세 확인 필수</span><span class="chip ">출발 3시간 전 도착</span></div>
+            
+          </div>
+        </div>
+      </div>
+      </article>
+    
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: 여행 지도
+    ========================================================== -->
+    <section id="tab-map" class="tab-panel is-hidden">
+      <h2 class="section-divider no-js-only">🗺️ 여행 장소 &amp; 구글 지도 바로가기</h2>
+
+      <div class="card card-pad">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h2 class="section-title">🗺️ 후쿠오카 여행 장소 &amp; 일차별 동선 지도</h2>
+            <p class="section-sub">숙소·관광지·식당 핀을 누르거나 목록을 선택해 위치와 구글 지도 길찾기를 확인하세요.</p>
+          </div>
+          <div class="filter-bar js-only">
+            <button type="button" onclick="toggleLiveGPS()" id="gps-toggle-btn" class="filter-btn" style="background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD;">📍 내 위치 추적</button>
+            <button type="button" onclick="focusHakataTenjin()" class="filter-btn">🏙️ 하카타·텐진 확대</button>
+            <button type="button" onclick="fitAllVisibleMarkers()" class="filter-btn">🌏 전체 보기</button>
+            <button type="button" onclick="toggleMapTileStyle()" id="map-tile-btn" class="filter-btn">🗺️ 지도: Esri 스트리트 (전환)</button>
+          </div>
+        </div>
+
+        <div class="filter-bar js-only" style="margin-top:14px;padding-top:14px;border-top:1px solid #F1F5F9;">
+          <button type="button" onclick="setMapCategory('all')" data-map-cat="all" class="filter-btn map-cat-btn active">전체</button>
+          <button type="button" onclick="setMapCategory('hotel')" data-map-cat="hotel" class="filter-btn map-cat-btn">🏨 숙소</button>
+          <button type="button" onclick="setMapCategory('spot')" data-map-cat="spot" class="filter-btn map-cat-btn">🎡 관광·교통</button>
+          <button type="button" onclick="setMapCategory('food')" data-map-cat="food" class="filter-btn map-cat-btn">🍽️ 일정 식당</button>
+          <button type="button" onclick="setMapCategory('backup')" data-map-cat="backup" class="filter-btn map-cat-btn">✨ 추천·백업</button>
+        </div>
+
+        <div class="filter-bar js-only" style="margin-top:10px;">
+          <button type="button" onclick="setMapDay('none')" data-map-day="none" class="filter-btn map-day-btn active-coral">동선 해제</button>
+          <button type="button" onclick="setMapDay('day1')" data-map-day="day1" class="filter-btn map-day-btn">Day 1 동선</button>
+          <button type="button" onclick="setMapDay('day2')" data-map-day="day2" class="filter-btn map-day-btn">Day 2 동선</button>
+          <button type="button" onclick="setMapDay('day3')" data-map-day="day3" class="filter-btn map-day-btn">Day 3 동선</button>
+          <button type="button" onclick="setMapDay('day4')" data-map-day="day4" class="filter-btn map-day-btn">Day 4 동선</button>
+        </div>
+        <div id="gps-status-bar" class="gps-status-bar">
+          <span id="gps-status-text">📡 현재 위치를 찾는 중...</span>
+          <button type="button" onclick="centerOnUserGPS()" class="filter-btn" style="padding:5px 10px;font-size:0.75rem;">내 위치로 이동</button>
+        </div>
+      </div>
+
+      <div class="map-grid">
+        <div class="card overflow-hidden js-only">
+          <div id="travel-map"></div>
+          <div class="map-legend">
+            <div class="legend-items">
+              <span><span class="legend-dot" style="background:#1B365D;"></span>숙소</span>
+              <span><span class="legend-dot" style="background:#1F7A68;"></span>관광·체험</span>
+              <span><span class="legend-dot" style="background:#0284C7;"></span>공항·부두</span>
+              <span><span class="legend-dot" style="background:#D64F33;"></span>일정 식당</span>
+              <span><span class="legend-dot" style="background:#D97706;"></span>추천·백업</span>
+            </div>
+            <span id="map-count-label" class="text-navy tabular-nums">표시 중: 23곳</span>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="check-cat-head">
+            <h3 class="check-cat-title">📍 주요 장소 목록 (23곳)</h3>
+            <span style="font-size:0.75rem;color:#64748B;">구글 지도 바로가기</span>
+          </div>
+          <div id="map-place-list" class="place-list-box">
+            
+      <div class="place-row">
+        <span class="place-dot" style="background:#1B365D;">🏨</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1B365D;">전 일정 거점 (1순위)</div>
+          <div class="place-name">미야코 호텔 하카타 (1순위 숙소)</div>
+          <div class="place-note">치쿠시구치 도보 1분 · 세신공간 분리 욕실 · 18~60개월 침대가드 무료 · 2F 우오쿠라</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E3%83%9B%E3%83%86%E3%83%AB%20%E5%8D%9A%E5%A4%9A" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#334155;">🏨</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#334155;">숙소 대안 (하카타구치)</div>
+          <div class="place-name">호텔 닛코 후쿠오카 (차선 숙소)</div>
+          <div class="place-note">하카타구치 지하 P5 도보 3분 · 2025.09 리뉴얼 트윈 / 70㎡ 화실 · 2F 세레나</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E6%97%A5%E8%88%AA%E7%A6%8F%E5%B2%A1" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#0284C7;">✈️</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#0284C7;">Day 1 입국 · Day 4 귀국</div>
+          <div class="place-name">후쿠오카 공항 국제선 터미널</div>
+          <div class="place-note">1F 1번 출구 택시(하카타 15~20분) · 귀국 시 3F 위탁 전 면세 반출 확인 필수</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%20%E5%9B%BD%E9%9A%9B%E7%B7%9A%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🎡</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 1 (금) 오후</div>
+          <div class="place-name">캐널시티 하카타</div>
+          <div class="place-note">10:00~21:00 · 분수쇼·실내 쇼핑·쾌적한 수유실 동선</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%82%AD%E3%83%A3%E3%83%8A%E3%83%AB%E3%82%B7%E3%83%86%E3%82%A3%E5%8D%9A%E5%A4%9A" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🧸</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 2 (토) 10:00 오픈런</div>
+          <div class="place-name">후쿠오카 호빵맨 어린이 박물관</div>
+          <div class="place-note">하카타 리버레인 5~6F · 10:00~17:00 · 만 1세+ 2,000~2,200엔 (사전 웹티켓)</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E5%B2%A1%E3%82%A2%E3%83%B3%E3%83%91%E3%83%B3%E3%83%9E%E3%83%B3%E3%81%93%E3%81%A9%E3%82%82%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0in%E3%83%A2%E3%83%BC%E3%83%AB" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🌸</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 2 (토) 오후</div>
+          <div class="place-name">오호리 공원 (봄 피크닉)</div>
+          <div class="place-note">평탄한 호수 산책로(유모차 최적) · 돗자리 휴식 · 마이즈루 공원 인접</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🏢</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 2 (토) 16:30 신상 스팟</div>
+          <div class="place-name">원 후쿠오카 빌딩 (ONE FUKUOKA BLDG.)</div>
+          <div class="place-note">2025.04 오픈 텐진역 직결 · 츠타야 북스 · 아코메야 도쿄 · 카페 키츠네</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=ONE%20FUKUOKA%20BLDG." target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#0284C7;">⛴️</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#0284C7;">Day 3 (일) 10:05 페리 탑승</div>
+          <div class="place-name">하카타 부두 (우미나카 라인 페리)</div>
+          <div class="place-note">마린월드까지 고속선 20분 · 성인 1,300엔 / 미취학아동 1명 무료</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%83%99%E3%82%A4%E3%82%B5%E3%82%A4%E3%83%89%E3%83%97%E3%83%AC%E3%82%A4%E3%82%B9%E5%8D%9A%E5%A4%9A" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🐬</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 3 (일) 오전</div>
+          <div class="place-name">마린월드 우미노나카미치</div>
+          <div class="place-note">4월 09:30~17:30 · 돌고래·바다사자 쇼 · 성인 2,500엔 / 만 3세 미만 무료</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9E%E3%83%AA%E3%83%B3%E3%83%AF%E3%83%BC%E3%83%AB%E3%83%89%E6%B5%B7%E3%81%AE%E4%B8%AD%E9%81%93" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🌼</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 3 (일) 4월 하이라이트</div>
+          <div class="place-name">우미노나카미치 해변공원 (네모필라·동물의 숲)</div>
+          <div class="place-note">4월 무휴(09:30~17:30) · 네모필라 100만 송이 + 동물의 숲 · 성인 450엔 / 유아 무료</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E3%81%AE%E4%B8%AD%E9%81%93%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#1F7A68;">🛍️</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#1F7A68;">Day 4 (월) 오후</div>
+          <div class="place-name">라라포트 후쿠오카 (오모차 미술관·아카짱혼포)</div>
+          <div class="place-note">오모차 미술관(0~2세 전용관) · 3F 아카짱혼포 &amp; 푸드 포레스트 · 대형 코인라커</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E7%A6%8F%E5%B2%A1" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🍱</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 1 (금) 11:30 점심</div>
+          <div class="place-name">아카라쿠 (호텔 클리오 코트 3F)</div>
+          <div class="place-note">전 좌석 완전 개별실 · 평일 정식 2,500~3,000엔 · 어린이 런치 1,500엔(2일전 예약)</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%20%E8%B5%A4%E3%82%89%E3%81%8F" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🍲</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 1 (금) 18:00 저녁</div>
+          <div class="place-name">하카타 하나미도리 기온점</div>
+          <div class="place-note">담백한 닭고기 전골(미즈타키) · 개별실 사전 예약 권장</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E8%8F%AF%E5%91%B3%E9%B3%A5%20%E7%A5%87%E5%9C%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🍜</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 2 (토) 12:30 점심</div>
+          <div class="place-name">웨스트 기온점 (우동)</div>
+          <div class="place-note">부드러운 육수·면 · 유아 친화 · ⚠️ 교통IC 불가 (현금/PayPay 준비)</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%A9%E3%82%93%E3%82%A6%E3%82%A8%E3%82%B9%E3%83%88%20%E7%A5%87%E5%9C%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🍵</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 2 (토) 오후 카페</div>
+          <div class="place-name">앤드로컬스 오호리공원</div>
+          <div class="place-note">화~일 09:00~18:30 (월요일 휴무) · 호수 뷰 말차·유부초밥 휴식</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%EF%BC%86LOCALS%20%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🍢</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 2 (토) 17:45 저녁</div>
+          <div class="place-name">야키토리 하치베 (솔라리아 플라자 6F)</div>
+          <div class="place-note">소파 벤치 옆 유모차 그대로 배치 가능 · 쇼핑몰 내 수유실 인접</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E3%81%A8%E3%82%8A%E3%81%AE%E5%85%AB%E5%85%B5%E8%A1%9B%20%E3%82%BD%E3%83%A9%E3%83%AA%E3%82%A2%E3%83%97%E3%83%A9%E3%82%B6%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🥩</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 3 (일) 18:00 저녁</div>
+          <div class="place-name">다이토엔 본점 (야키니쿠)</div>
+          <div class="place-note">연중무휴 (주말 11:30~23:00 브레이크타임 없음) · 인기 야키니쿠 사전 예약 필수</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%83%BB%E5%86%B7%E9%BA%BA%20%E5%A4%A7%E6%9D%B1%E5%9C%92%20%E6%9C%AC%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D64F33;">🐟</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D64F33;">Day 4 (월) 11:00 점심</div>
+          <div class="place-name">우오쿠라 (미야코 호텔 2F)</div>
+          <div class="place-note">미야코 호텔 2F · 평일 정식 2,200엔 / 어린이 고젠 1,320엔 · 개별실 전화 확약</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%20%E9%AD%9A%E8%94%B5%20%E9%83%BD%E3%83%9B%E3%83%86%E3%83%AB%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D97706;">✨</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D97706;">신규 추천 (호빵맨 도보권)</div>
+          <div class="place-name">히츠마부시 빈쵸 (나카스카와바타)</div>
+          <div class="place-note">사전 예약 가능한 장어덮밥 · 웨이팅 긴 요시즈카 우나기야의 깔끔한 대안</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%81%B2%E3%81%A4%E3%81%BE%E3%81%B6%E3%81%97%E5%82%99%E9%95%B7%20%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D97706;">🏬</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D97706;">하카타역 실내 백업</div>
+          <div class="place-name">킷테 하카타 (오봉데고항 9F · 타지마야/진딘로우 10F)</div>
+          <div class="place-note">6·10F 수유실 · 오봉데고항(키즈메뉴 780~890엔) · 타지마야(2~4인 개별실·3세↓ 무료)</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=KITTE%E5%8D%9A%E5%A4%9A" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D97706;">🏬</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D97706;">하카타역 실내 백업</div>
+          <div class="place-name">아뮤플라자 쿠우텐 (와하치·하마다야 10F / 우오가시 B1F)</div>
+          <div class="place-note">와하치(어린이 고젠 680엔·장난감) · 하마다야(개별실) · B1F 우오가시 회전초밥</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%9F%E3%83%A5%E3%83%97%E3%83%A9%E3%82%B6%E5%8D%9A%E5%A4%9A%20%E3%81%8F%E3%81%86%E3%81%A6%E3%82%93" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D97706;">🍽️</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D97706;">하카타구치 백업</div>
+          <div class="place-name">잇쇼 후쿠오카 본점</div>
+          <div class="place-note">2인부터 호리고타쓰 개별실 · 유모차 입점 안내 · 닛코 도보 4~5분</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E5%89%8D%E7%82%89%E3%81%B0%E3%81%9F%20%E4%B8%80%E6%89%BF%20%E7%A6%8F%E5%B2%A1%E6%9C%AC%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+
+      <div class="place-row">
+        <span class="place-dot" style="background:#D97706;">🍽️</span>
+        <div class="place-info">
+          <div class="place-day" style="color:#D97706;">가장 편안한 패밀리 백업</div>
+          <div class="place-name">로얄호스트 스미요시점</div>
+          <div class="place-note">08:00~23:00 · 전관 금연 · 부드러운 함바그/오므라이스 · 유아 의자 완비</div>
+          <a class="gmap-link" href="https://www.google.com/maps/search/?api=1&query=%E3%83%AD%E3%82%A4%E3%83%A4%E3%83%AB%E3%83%9B%E3%82%B9%E3%83%88%20%E4%BD%8F%E5%90%89%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 구글 지도 열기 ↗</a>
+        </div>
+      </div>
+    
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: 숙소 비교
+    ========================================================== -->
+    <section id="tab-hotels" class="tab-panel is-hidden">
+      <h2 class="section-divider no-js-only">🏨 숙소 비교 &amp; 문의 템플릿</h2>
+
+      <div class="grid-2">
+        <div class="card card-pad hotel-card-1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <span class="badge-sage">⭐ 최우선 1순위 추천</span>
+            <span style="font-size:0.75rem;color:#64748B;font-weight:600;">치쿠시구치 동7 출구 도보 1분</span>
+          </div>
+          <h3 style="font-size:1.2rem;font-weight:800;color:var(--navy);">미야코 호텔 하카타</h3>
+          <p class="section-sub">만 27개월 아이와 동선·욕실·침대 안전을 모두 잡는 최적의 거점입니다.</p>
+          <ul class="bullet-list">
+            <li><strong class="text-sage">✓</strong><span>전 객실 30㎡+ 및 <strong>세신공간(아라이바) 분리 욕실</strong> 기본 적용</span></li>
+            <li><strong class="text-sage">✓</strong><span><strong>18~60개월 침대 가드</strong>·기저귀 휴지통 공식 무료 대여</span></li>
+            <li><strong class="text-sage">✓</strong><span>아카라쿠(인접 빌딩)·우오쿠라(같은 건물 2F) 도보 1~2분</span></li>
+            <li><strong class="text-coral">!</strong><span>13F 야외 미니풀 <strong>수영용 기저귀 허용 여부</strong> 사전 확인 필수</span></li>
+          </ul>
+          <div class="cost-pill-box tabular-nums">
+            <div style="font-weight:800;color:var(--sage);font-size:0.8rem;">💴 2027년 4월 중순 (금~월 3박) 예상 비용</div>
+            <div class="cost-row"><span>객실 3박 (금·토 50~65만 / 일 38~45만)</span><strong>약 138만 ~ 175만 원</strong></div>
+            <div class="cost-row"><span>조식 3일 선택 (성인2 × 3,500엔, 아이 무료)</span><span>21,000엔 (약 19.3만 원)</span></div>
+            <div class="cost-row"><span>후쿠오카 숙박세 (현장, 성인2 × 500엔 × 3박)</span><span>3,000엔 (약 2.8만 원)</span></div>
+            <div class="cost-total-row"><span>3박 예상 합계 (조식 제외)</span><span class="text-sage">약 141만 ~ 178만 원</span></div>
+            <div style="font-size:0.74rem;color:#64748B;text-align:right;">조식 포함 시 약 160만 ~ 197만 원 (중간값 기준 약 155만 원)</div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <span class="day-badge">차선 · 다다미방/예산 대안</span>
+            <span style="font-size:0.75rem;color:#64748B;font-weight:600;">하카타구치 지하 P5 도보 3분</span>
+          </div>
+          <h3 style="font-size:1.2rem;font-weight:800;color:var(--navy);">호텔 닛코 후쿠오카</h3>
+          <p class="section-sub">다다미 화실이나 2025년 리뉴얼 객실을 원할 때 좋은 대안입니다.</p>
+          <ul class="bullet-list">
+            <li><strong class="text-navy">✓</strong><span><strong>2025년 9월 리뉴얼 트윈</strong>(욕실 분리) 및 70㎡ 다다미 화실 보유</span></li>
+            <li><strong class="text-navy">✓</strong><span>하카타역 지하통로 직결로 비 오는 날 이동 편리</span></li>
+            <li><strong class="text-coral">!</strong><span><strong>실내 수영장 20세 미만 이용 불가</strong> (+투숙객 별도 유료)</span></li>
+            <li><strong class="text-coral">!</strong><span>침대 가드 미명시 → <strong>헐리우드 트윈</strong>(침대 붙이기) 사전 요청</span></li>
+          </ul>
+          <div class="cost-pill-box tabular-nums">
+            <div style="font-weight:800;color:var(--navy);font-size:0.8rem;">💴 2027년 4월 중순 (금~월 3박) 예상 비용</div>
+            <div class="cost-row"><span>객실 3박 (금·토 40~55만 / 일 28~35만)</span><strong>약 108만 ~ 145만 원</strong></div>
+            <div class="cost-row"><span>조식 3일 선택 (성인2 × 4,000엔, 아이 무료)</span><span>24,000엔 (약 22.1만 원)</span></div>
+            <div class="cost-row"><span>후쿠오카 숙박세 (현장, 성인2 × 500엔 × 3박)</span><span>3,000엔 (약 2.8만 원)</span></div>
+            <div class="cost-total-row"><span>3박 예상 합계 (조식 제외)</span><span class="text-navy">약 111만 ~ 148만 원</span></div>
+            <div style="font-size:0.74rem;color:#64748B;text-align:right;">조식 포함 시 약 133만 ~ 170만 원 (미야코 대비 약 30만 원 절감)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="check-cat-head"><h3 class="section-title">만 27개월(만 2세) 기준 항목별 비교표</h3><span style="font-size:0.74rem;color:#64748B;">※ 숙박비는 4월 성수기 추정치(예약 시점 변동)</span></div>
+        <div class="scroll-hint">← 표를 좌우로 밀어서 보세요 →</div>
+        <div class="table-scroll">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">항목</th>
+                <th style="width:41%;color:var(--sage);">미야코 호텔 하카타 (1순위)</th>
+                <th style="width:41%;color:var(--navy);">호텔 닛코 후쿠오카 (차선)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>역 접근성</strong></td>
+                <td><strong>치쿠시구치 동7 도보 1분</strong><br><span class="text-sage" style="font-size:0.78rem;">아카라쿠·우오쿠라 초근접</span></td>
+                <td><strong>하카타구치 지하 P5 도보 3분</strong><br><span class="text-muted" style="font-size:0.78rem;">치쿠시구치까지 지하 도보 5~7분 추가</span></td>
+              </tr>
+              <tr>
+                <td><strong>객실·욕실</strong></td>
+                <td><strong>전 객실 30㎡+ · 세신공간 분리 기본</strong></td>
+                <td><strong>리뉴얼 트윈(2025.09) 욕실 분리</strong> / 70㎡ 화실 보유</td>
+              </tr>
+              <tr>
+                <td><strong>무료 동반취침</strong></td>
+                <td>만 12세 이하 무료 (성인 1인당 1명)</td>
+                <td>만 12세 이하 무료 (침대 1대당 1명)</td>
+              </tr>
+              <tr>
+                <td><strong>침대 안전·용품</strong></td>
+                <td><strong class="text-sage">18~60개월 침대 가드 공식 무료</strong><br><span style="font-size:0.78rem;color:#475569;">기저귀 휴지통, 파자마 3사이즈 (아기침대 24개월↓ 제외)</span></td>
+                <td><strong>헐리우드 트윈 / 다다미방 문의</strong><br><span style="font-size:0.78rem;color:#475569;">아기침대 1세↓ 전용 · 파자마 120cm 단일(내복 지참)</span></td>
+              </tr>
+              <tr>
+                <td><strong>조식 뷔페</strong></td>
+                <td><strong>성인 3,500엔 · 6세 미만 무료</strong><br><span class="text-sage" style="font-size:0.78rem;">13F 르 시엘 블루 · 유아식기/하이체어 지원</span></td>
+                <td><strong>성인 4,000엔 · 3세 이하 무료</strong><br><span class="text-muted" style="font-size:0.78rem;">2F 세리나 · 3박 시 2인 3,000엔 더 높음</span></td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong class="text-coral">수영장·온천</strong></td>
+                <td><strong class="text-sage">13F 야외 온천 풀·스파 무료</strong><br><span style="font-size:0.78rem;">120cm 미만 미니풀·족탕만(19시↓) · <strong class="text-coral">수영용 기저귀 사전확인</strong></span></td>
+                <td><strong class="text-coral">실내 수영장 20세 미만 불가</strong><br><span style="font-size:0.78rem;">투숙객 유료(3,300~4,400엔) · 아이 물놀이 불가</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <h3 class="section-title">✉️ 호텔 사전 문의 메일 템플릿 (만 27개월 기준)</h3>
+        <p class="section-sub" style="margin-bottom:16px;">예약 확정 후 호텔 이메일이나 예약 사이트 메시지로 그대로 복사해 보내세요.</p>
+        <div class="grid-2">
+          <div class="spec-box">
+            <div class="tpl-head">
+              <div><span class="r-badge">미야코 호텔 하카타용</span><div style="font-size:0.75rem;color:#64748B;margin-top:4px;">침대가드·기저귀통·13F 미니풀 수영용 기저귀</div></div>
+              <button type="button" class="copy-btn js-only" onclick="copyText('tpl-miyako','미야코 호텔 문의 문구가 복사되었습니다.')">📋 복사</button>
+            </div>
+            <pre id="tpl-miyako" class="tpl-pre">Subject: Inquiry regarding stay with a 2-year-old toddler (Reservation #[예약번호])
+
+Hello Miyako Hotel Hakata Team,
+We will be staying with 2 adults and 1 toddler (27 months old / 2歳3ヶ月). Could you please confirm the following?
+1. Co-sleeping (添い寝) &amp; breakfast are free of charge for our 2-year-old child.
+2. Request to reserve a bed guard (18–60 months), diaper pail, and kids' step stool/pajamas if available.
+3. Can our 27-month-old wearing a swim diaper use the 13F outdoor mini pool or footbath during daytime?
+
+Thank you very much!</pre>
+          </div>
+          <div class="spec-box">
+            <div class="tpl-head">
+              <div><span class="chip">호텔 닛코 후쿠오카용</span><div style="font-size:0.75rem;color:#64748B;margin-top:4px;">리뉴얼 트윈·헐리우드 트윈·동반취침</div></div>
+              <button type="button" class="copy-btn js-only" onclick="copyText('tpl-nikko','호텔 닛코 문의 문구가 복사되었습니다.')">📋 복사</button>
+            </div>
+            <pre id="tpl-nikko" class="tpl-pre">Subject: Inquiry regarding stay with a 2-year-old toddler (Reservation #[예약번호])
+
+Hello Hotel Nikko Fukuoka Team,
+We will be staying with 2 adults and 1 toddler (27 months old / 2歳3ヶ月). Could you please confirm the following?
+1. Co-sleeping (添い寝) &amp; breakfast at Serena are free of charge for our 2-year-old child.
+2. Is our booked Twin room one of the newly renovated rooms (Sep 2025) with a separate bath and toilet?
+3. Could you push the two twin beds together (Hollywood Twin style) and provide a bed guard &amp; diaper pail if available?
+
+Thank you very much!</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: 식당 & 예약
+    ========================================================== -->
+    <section id="tab-dining" class="tab-panel is-hidden">
+      <h2 class="section-divider no-js-only">🍽️ 식당 정보 &amp; 일본어 예약 문구</h2>
+
+      <div class="card card-pad">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;">
+          <h2 class="section-title">🍱 메인 평일 점심 2곳 핵심 정리</h2>
+          <span class="chip chip-warn">⚠️ 아카라쿠 주말 5,000엔 코스 중심 → 금요일 배치!</span>
+        </div>
+        <div class="grid-2">
+          <div class="spec-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span class="day-badge">Day 1 (금) 11:30 오픈런</span>
+                <h3 style="font-size:1.1rem;font-weight:800;color:var(--navy);margin-top:6px;">아카라쿠 (博多 赤らく)</h3>
+                <div style="font-size:0.75rem;color:#64748B;">호텔 클리오 코트 하카타 3F</div>
+              </div>
+              <a href="tel:092-472-1115" class="tel-link tabular-nums">📞 092-472-1115</a>
+            </div>
+            <div class="mini-spec-grid">
+              <div class="mini-spec"><div class="mini-spec-lbl">운영 · 휴무</div><div class="mini-spec-val">11:30~14:30 (L.O. 14:00)</div><div class="text-coral">매주 수요일 휴무</div></div>
+              <div class="mini-spec"><div class="mini-spec-lbl">평일 점심</div><div class="mini-spec-val">정식 2,500~3,000엔</div><div class="text-muted">도미 오차즈케 / 튀김·사시미</div></div>
+              <div class="mini-spec"><div class="mini-spec-lbl">어린이 런치</div><div class="mini-spec-val text-coral">1,500엔 (2일전 필수)</div><div class="text-muted">우동·함박·초밥·과일</div></div>
+              <div class="mini-spec"><div class="mini-spec-lbl">좌석 · 결제</div><div class="mini-spec-val text-sage">전 좌석 완전 개별실</div><div class="text-coral">라쿠텐·d·au페이 불가</div></div>
+            </div>
+          </div>
+
+          <div class="spec-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span class="badge-sage">Day 4 (월) 11:00 오픈런</span>
+                <h3 style="font-size:1.1rem;font-weight:800;color:var(--navy);margin-top:6px;">우오쿠라 (博多 魚蔵)</h3>
+                <div style="font-size:0.75rem;color:#64748B;">미야코 호텔 하카타 2F</div>
+              </div>
+              <a href="tel:092-433-5214" class="tel-link tabular-nums">📞 092-433-5214</a>
+            </div>
+            <div class="mini-spec-grid">
+              <div class="mini-spec"><div class="mini-spec-lbl">운영 · 휴무</div><div class="mini-spec-val">11:00~15:00 (L.O. 14:00)</div><div class="text-sage">연중무휴</div></div>
+              <div class="mini-spec"><div class="mini-spec-lbl">평일 / 상시</div><div class="mini-spec-val">평일 정식 2,200엔</div><div class="text-muted">활오징어 4,400 / 와규 3,960</div></div>
+              <div class="mini-spec"><div class="mini-spec-lbl">어린이 고젠</div><div class="mini-spec-val text-sage">1,320엔 (박스형)</div><div class="text-muted">주먹밥·계란말이·함박·튀김</div></div>
+              <div class="mini-spec"><div class="mini-spec-lbl">좌석 · 예약</div><div class="mini-spec-val">2~4인 개별실·유모차 OK</div><div class="text-coral">개별실 전화 확약 권장</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <h3 class="section-title">📋 온라인 예약 요청란(ご要望欄) 복사 문구 (만 27개월 기준)</h3>
+        <p class="section-sub" style="margin-bottom:14px;">예약 시 요청란에 그대로 붙여 넣으세요.</p>
+        <div class="grid-2">
+          <div class="spec-box">
+            <div class="tpl-head">
+              <strong style="font-size:0.875rem;color:var(--navy);">아카라쿠용 (좌식 개별실 + 어린이 런치)</strong>
+              <button type="button" class="copy-btn js-only" onclick="copyText('jp-akaraku','아카라쿠 일본어 문구가 복사되었습니다.')">📋 복사</button>
+            </div>
+            <pre id="jp-akaraku" class="tpl-pre">2歳3ヶ月の幼児1名と大人2名で利用します。可能であればお座敷の完全個室を希望します（個室料金がかかる場合は事前に教えてください）。子供用椅子と、お子様ランチ（1,500円）1食の予約をお願いします。</pre>
+            <p style="font-size:0.78rem;color:#475569;margin-top:8px;"><strong>해석:</strong> 2세 3개월 유아 1명과 성인 2명 이용합니다. 좌식 완전 개별실 희망하며(별도 요금 시 사전 안내), 유아 의자와 어린이 런치(1,500엔) 1인분 예약 부탁드립니다.</p>
+          </div>
+          <div class="spec-box">
+            <div class="tpl-head">
+              <strong style="font-size:0.875rem;color:var(--sage);">우오쿠라용 (개별실 확인 + 어린이 고젠)</strong>
+              <button type="button" class="copy-btn sage js-only" onclick="copyText('jp-uokura','우오쿠라 일본어 문구가 복사되었습니다.')">📋 복사</button>
+            </div>
+            <pre id="jp-uokura" class="tpl-pre">2歳3ヶ月の幼児1名と大人2名、ランチで伺います。可能であれば2〜4名用の個室または半個室を希望します（別途個室料やコース注文条件がある場合はご連絡ください）。子供用椅子・食器と、当日お子様御膳（1,320円）を注文可能か確認させてください。</pre>
+            <p style="font-size:0.78rem;color:#475569;margin-top:8px;"><strong>해석:</strong> 2세 3개월 유아 1명과 성인 2명 점심 방문합니다. 2~4인 개별실·반개별실 희망하며(별도 조건 시 연락), 유아 의자·식기와 당일 어린이 고젠(1,320엔) 주문 가능 여부 확인 부탁드립니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 class="section-title">🍽️ 추가 추천 맛집 &amp; 실내 백업 식당</h3>
+        <div class="filter-bar js-only">
+          <button type="button" onclick="filterRestaurants('all')" data-rest-filter="all" class="filter-btn rest-filter-btn active">전체</button>
+          <button type="button" onclick="filterRestaurants('new')" data-rest-filter="new" class="filter-btn rest-filter-btn">✨ 신규 추천</button>
+          <button type="button" onclick="filterRestaurants('hakata')" data-rest-filter="hakata" class="filter-btn rest-filter-btn">하카타구치</button>
+          <button type="button" onclick="filterRestaurants('kitte')" data-rest-filter="kitte" class="filter-btn rest-filter-btn">킷테·쿠우텐</button>
+          <button type="button" onclick="filterRestaurants('warning')" data-rest-filter="warning" class="filter-btn rest-filter-btn">⚠️ 주의·제외</button>
+        </div>
+      </div>
+      <div id="restaurant-grid" class="grid-2">
+        
+      <div class="rest-card rest-new" data-area="new">
+        <div>
+          <div class="rest-area">나카스카와바타 · 호빵맨 도보권</div>
+          <h3 class="rest-name">히츠마부시 빈쵸 (나카스카와바타)</h3>
+          <p class="rest-desc">요시즈카 우나기야의 긴 대기를 피해 사전 예약 가능. 겉바속촉 장어덮밥으로 부드러운 살코기와 밥을 아이와 나눠 먹기 좋습니다.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge r-badge-solid">✨ 신규 추천</span><span class="r-badge ">사전 예약 가능</span><span class="r-badge ">대기 회피 최적</span></div>
+      </div>
+    
+
+      <div class="rest-card rest-new" data-area="new">
+        <div>
+          <div class="rest-area">하카타역 / 텐진 인근</div>
+          <h3 class="rest-name">하카타규 마부시 무사시</h3>
+          <p class="rest-desc">장어 잔가시가 걱정될 때 훌륭한 대안. 간장 소스에 졸인 부드러운 흑모와규 덮밥을 온라인 예약 후 쾌적하게 즐깁니다.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge r-badge-solid">✨ 신규 추천</span><span class="r-badge ">온라인 예약 가능</span><span class="r-badge ">2세 아이 추천</span></div>
+      </div>
+    
+
+      <div class="rest-card rest-new" data-area="new">
+        <div>
+          <div class="rest-area">하카타역(아뮤 B1F) · 텐진</div>
+          <h3 class="rest-name">스시로 / 하카타 우오가시 (회전초밥)</h3>
+          <p class="rest-desc">계란초밥·유부초밥·우동 등 2세 아이 메뉴가 풍부하고 레일 배달 구경 덕분에 식사 집중도가 높습니다. 하이체어 완비.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge r-badge-solid">✨ 신규 추천</span><span class="r-badge ">레일 놀이 효과</span><span class="r-badge ">키즈 메뉴 최강</span></div>
+      </div>
+    
+
+      <div class="rest-card rest-new" data-area="new">
+        <div>
+          <div class="rest-area">라라포트 후쿠오카 3F</div>
+          <h3 class="rest-name">라라포트 3F 푸드 포레스트 (키즈존)</h3>
+          <p class="rest-desc">넓은 푸드코트 내 유아 동반석과 수유실이 인접해 있어 Day 4 간식 타임이나 가벼운 점심 백업으로 완벽합니다.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge r-badge-solid">✨ 신규 추천</span><span class="r-badge ">유아 동반석 완비</span><span class="r-badge ">Day 4 최적</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="hakata">
+        <div>
+          <div class="rest-area">하카타구치 (닛코 도보 4~5분)</div>
+          <h3 class="rest-name">잇쇼 후쿠오카 본점</h3>
+          <p class="rest-desc">2인부터 이용 가능한 호리고타쓰 개별실. 신선한 사시미·생선·소고기 요리 및 유모차 입점 안내.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">호리고타쓰 개별실</span><span class="r-badge ">저녁 서비스료 440엔 확인</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="hakata">
+        <div>
+          <div class="rest-area">하카타구치 (닛코 2F)</div>
+          <h3 class="rest-name">호텔 닛코 카페 레스토랑 세레나</h3>
+          <p class="rest-desc">매일 06:30~21:30. 유모차 진입 완전 지원, 유아 의자 구비. 아이 편식 걱정 없는 실내 뷔페 백업.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">유모차 진입 최적</span><span class="r-badge ">사전 예약 권장</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="hakata">
+        <div>
+          <div class="rest-area">하카타구치 (스미요시 방면)</div>
+          <h3 class="rest-name">로얄호스트 스미요시점</h3>
+          <p class="rest-desc">08:00~23:00 상위급 패밀리 레스토랑. 부드러운 함바그·오므라이스·키즈메뉴, 전관 금연, 유아 의자 완비.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">가장 편안한 백업</span><span class="r-badge ">전관 금연</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="kitte">
+        <div>
+          <div class="rest-area">아뮤플라자 쿠우텐 10F</div>
+          <h3 class="rest-name">하카타 미즈타키 하마다야 쿠우텐</h3>
+          <p class="rest-desc">매일 11:00~21:00. 4~12인 테이블 개별실 7실. 맑고 진한 닭 육수(유아 의자·금연 여부 예약 시 확인 권장).</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">하카타역 실내 직결</span><span class="r-badge ">개별실 보유</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="kitte">
+        <div>
+          <div class="rest-area">킷테 하카타 9F (6·10F 수유실)</div>
+          <h3 class="rest-name">오봉데고항 킷테하카타점</h3>
+          <p class="rest-desc">매일 11:00~23:00. 밥·미소국 리필 가정식. 어린이 런치 890엔, 우동세트 820엔, 팬케이크 780엔 등 키즈메뉴 최강.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">키즈메뉴 780~890엔</span><span class="r-badge ">유모차·유아의자 OK</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="kitte">
+        <div>
+          <div class="rest-area">아뮤플라자 쿠우텐 10F</div>
+          <h3 class="rest-name">와하치 (쿠우텐)</h3>
+          <p class="rest-desc">부드러운 하카타 우동. 전관 금연, 유모차 입점 OK, 장난감 포함 어린이 고젠 680엔 공식 제공.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">어린이 고젠 680엔(장난감)</span><span class="r-badge ">예약 가능</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="kitte">
+        <div>
+          <div class="rest-area">킷테 하카타 10F</div>
+          <h3 class="rest-name">Jin Din Rou 킷테하카타점</h3>
+          <p class="rest-desc">매일 11:00~23:00. 소롱포·대만 중식. 유모차·유아의자·주말 키즈플레이트(같은 층에 수유실 위치).</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">딤섬·면류</span><span class="r-badge ">수유실 같은 층</span></div>
+      </div>
+    
+
+      <div class="rest-card" data-area="kitte">
+        <div>
+          <div class="rest-area">킷테 하카타 10F</div>
+          <h3 class="rest-name">타지마야 킷테하카타점</h3>
+          <p class="rest-desc">매일 11:00~23:00. 샤부샤부·스키야키 무한리필. 2~4인 호리고타쓰 개별실(3실), 만 3세 미만 무료(예약 불가).</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge ">2~4인 호리고타쓰</span><span class="r-badge ">3세 미만 무료</span></div>
+      </div>
+    
+
+      <div class="rest-card rest-warn" data-area="warning">
+        <div>
+          <div class="rest-area">치쿠시구치 인근 · 출입 불가</div>
+          <h3 class="rest-name">⚠️ 浪漫座 博多 総本店 (방문 제외)</h3>
+          <p class="rest-desc">전 좌석 흡연 가능 매장으로 일본 법령상 만 20세 미만 출입 자체가 불가합니다.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge r-badge-warn">20세 미만 출입 불가</span><span class="r-badge r-badge-warn">전 좌석 흡연</span></div>
+      </div>
+    
+
+      <div class="rest-card rest-warn" data-area="warning">
+        <div>
+          <div class="rest-area">하카타역 인근 지하 2층</div>
+          <h3 class="rest-name">⚠️ 다이치노 우동 (비추천)</h3>
+          <p class="rest-desc">지하 2층 협소 공간으로 유모차 불가, 예약 불가(20~30분+ 대기), 현금 전용이라 2세 동반 시 비추천합니다.</p>
+        </div>
+        <div class="r-badge-row"><span class="r-badge r-badge-warn">유모차 불가</span><span class="r-badge r-badge-warn">현금 전용 · 긴 대기</span></div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB SHOPPING: 쇼핑 리스트
+    ========================================================== -->
+    <section id="tab-shopping" class="tab-panel is-hidden">
+      <h2 class="section-divider no-js-only">🛍️ 후쿠오카 쇼핑 리스트 &amp; 할인 팁</h2>
+
+      <!-- Shopping Strategy Summary -->
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <h2 class="section-title">🛍️ 후쿠오카 핵심 쇼핑 &amp; 할인 가이드</h2>
+            <p class="section-sub">동선 낭비를 줄이는 구매처별 전략과 2026년 11월 개편 사후환급·쿠폰 팁입니다.</p>
+          </div>
+          <span id="shop-progress-pill" class="r-badge js-only tabular-nums">0 / 17 구매 완료</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="strat-box strat-coral">
+            <div class="strat-head text-coral">① 하카타역 (한큐 B1F · 마잉구)</div>
+            <strong>아만베리</strong>는 오전 10시 오픈런 필수! 숙소에서 먹을 간식이나 생과자는 하카타역에서 바로 구매하세요.
+          </div>
+          <div class="strat-box strat-sage">
+            <div class="strat-head text-sage">② 라라포트 3F · 돈키호테 (할인)</div>
+            <strong>아카짱혼포</strong>에서 만 2세 유아템을, <strong>돈키호테</strong>에서 실시간 쿠폰으로 <strong>면세 10% + 추가 5~7%</strong> 할인받으세요.
+          </div>
+          <div class="strat-box strat-slate">
+            <div class="strat-head text-navy">③ 후쿠오카 공항 면세점 (부피↓)</div>
+            <strong>멘베이·토리몬·로이스</strong>처럼 부피 큰 선물 과자는 출국 날 공항에서 사면 캐리어 공간이 크게 남습니다.
+          </div>
+        </div>
+
+        <div class="planb-box" style="margin-top:0;">
+          <strong class="text-coral">⚠️ 2026.11 면세 사후환급 쇼핑 주의:</strong> 일본 내에서 바로 먹을 간식이나 여행 중 쓸 <strong>휴족시간·기저귀</strong>는 반드시 <strong>일반 결제(면세 제외)</strong>로 분리하세요! 면세 처리한 물품을 일본에서 개봉·섭취하면 공항 환급이 거절됩니다.
+        </div>
+
+        <!-- Category Filters -->
+        <div class="filter-bar js-only">
+          <button type="button" onclick="filterShopping('all')" data-shop-filter="all" class="filter-btn shop-filter-btn active">전체 (17)</button>
+          <button type="button" onclick="filterShopping('snack')" data-shop-filter="snack" class="filter-btn shop-filter-btn">🍪 간식·디저트</button>
+          <button type="button" onclick="filterShopping('souvenir')" data-shop-filter="souvenir" class="filter-btn shop-filter-btn">🎁 후쿠오카 기념품</button>
+          <button type="button" onclick="filterShopping('baby')" data-shop-filter="baby" class="filter-btn shop-filter-btn">🧸 만 2세 유아템</button>
+          <button type="button" onclick="filterShopping('discount')" data-shop-filter="discount" class="filter-btn shop-filter-btn">🏷️ 할인·드럭스토어</button>
+        </div>
+      </div>
+
+      <!-- Shopping Items Grid -->
+      <div id="shopping-grid" class="grid-2">
+        
+          <div class="shop-card" data-shop-cat="snack">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s1" onchange="toggleShopItem('s1')" />
+                <div>
+                  <div class="shop-where">하카타 한큐백화점 B1F</div>
+                  <h4 class="shop-name">아만베리 (AMANBERRY)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">5입 ~840엔 / 8입 ~1,280엔</span>
+            </div>
+            <p class="shop-tip">아마오우 딸기 생크림 쿠키. 인기 최고라 오전 10시 오픈런 권장!</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">🔥 오픈런 필수</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="snack">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s2" onchange="toggleShopItem('s2')" />
+                <div>
+                  <div class="shop-where">하카타역 마잉구 · 공항 면세점</div>
+                  <h4 class="shop-name">하카타 토리몬 (博多通りもん)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">6입 ~980엔 / 12입 ~1,900엔</span>
+            </div>
+            <p class="shop-tip">촉촉한 크림 백앙금 만주. 어른·가족 선물 1순위 (부피 크면 공항 구매 추천).</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">👑 후쿠오카 1위</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="snack">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s3" onchange="toggleShopItem('s3')" />
+                <div>
+                  <div class="shop-where">하카타역 마잉구 · 공항 면세점</div>
+                  <h4 class="shop-name">멘베이 (명란 센베이)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">2장×8봉 ~600엔</span>
+            </div>
+            <p class="shop-tip">명란+해산물 바삭한 쌀과자. 플레인·마요네즈·파맛 추천, 맥주 안주 최고.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">단짠 베스트</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="snack">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s4" onchange="toggleShopItem('s4')" />
+                <div>
+                  <div class="shop-where">후쿠오카 공항 면세점</div>
+                  <h4 class="shop-name">로이스 생초콜릿 · 시로이 코이비토</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">각 ~800~1,000엔</span>
+            </div>
+            <p class="shop-tip">시내에서 들고 다니지 말고 출국 당일 공항 면세점에서 보냉백과 함께 구매.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">공항 구매 추천</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="souvenir">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s5" onchange="toggleShopItem('s5')" />
+                <div>
+                  <div class="shop-where">하카타역 마잉구 · 공항 면세점</div>
+                  <h4 class="shop-name">명과 히요코 (병아리 만주)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">5입 ~850엔</span>
+            </div>
+            <p class="shop-tip">귀여운 병아리 모양 전통 만주. 만 2세 아이도 모양을 좋아합니다.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">스테디셀러</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="souvenir">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s6" onchange="toggleShopItem('s6')" />
+                <div>
+                  <div class="shop-where">마잉구 · 돈키호테 · 공항</div>
+                  <h4 class="shop-name">이치란 라멘 밀키트 (5입 박스)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">5입 ~2,000엔</span>
+            </div>
+            <p class="shop-tip">후쿠오카 본고장 돈코츠 라멘. 집에서 끓여 먹거나 지인 선물용으로 인기.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">지인 선물 추천</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="souvenir">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s7" onchange="toggleShopItem('s7')" />
+                <div>
+                  <div class="shop-where">마잉구 · 대형 슈퍼</div>
+                  <h4 class="shop-name">규슈 유즈코쇼 (유자후추 페이스트)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~400~700엔</span>
+            </div>
+            <p class="shop-tip">고기·국물 요리에 찰떡인 규슈 명물 양념. ※ 액체류에 준하므로 위탁수하물 필수!</p>
+            <div class="r-badge-row">
+              <span class="r-badge r-badge-warn">⚠️ 위탁수하물</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="souvenir">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s8" onchange="toggleShopItem('s8')" />
+                <div>
+                  <div class="shop-where">텐진 원 후쿠오카 빌딩(원빌딩)</div>
+                  <h4 class="shop-name">아코메야 도쿄 (식재료·소품)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~800~3,000엔</span>
+            </div>
+            <p class="shop-tip">2025년 오픈 원빌딩 입점. 고급 육수팩·쌀·주방 소품 등 감각적인 선물.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">✨ 원빌딩 신상</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="baby">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s9" onchange="toggleShopItem('s9')" />
+                <div>
+                  <div class="shop-where">라라포트 3F 아카짱혼포 · 박물관</div>
+                  <h4 class="shop-name">호빵맨 간식통 · 수저포크/식기 세트</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~600~1,500엔</span>
+            </div>
+            <p class="shop-tip">만 27개월 아이 외출 필수템. 아카짱혼포가 박물관 숍보다 저렴한 품목도 많음.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">만 2세 강추</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="baby">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s10" onchange="toggleShopItem('s10')" />
+                <div>
+                  <div class="shop-where">라라포트 3F 아카짱혼포</div>
+                  <h4 class="shop-name">피죤 유아 칫솔 · 불소 젤 · 손톱깎이</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~400~1,200엔</span>
+            </div>
+            <p class="shop-tip">일본 유아 구강·케어 용품 가성비 최강. 면세 합산 가능.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">가성비 필수템</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="baby">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s11" onchange="toggleShopItem('s11')" />
+                <div>
+                  <div class="shop-where">라라포트 3F 아카짱혼포</div>
+                  <h4 class="shop-name">리첼 빨대컵 · 보냉 물병 · 식기</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~1,200~2,800엔</span>
+            </div>
+            <p class="shop-tip">국내 직구가 대비 저렴하고 교체용 빨대 부품까지 한 번에 구비 가능.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">국내 대비 저렴</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="baby">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s12" onchange="toggleShopItem('s12')" />
+                <div>
+                  <div class="shop-where">아카짱혼포 · 드럭스토어</div>
+                  <h4 class="shop-name">무첨가 유아 과자 · 밥 후리카케 · 순한 카레</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">각 ~150~400엔</span>
+            </div>
+            <p class="shop-tip">※ 소·돼지·닭·젤라틴 등 육류 성분 없는 제품만 구매해야 한국 검역 통과!</p>
+            <div class="r-badge-row">
+              <span class="r-badge r-badge-warn">⚠️ 육류성분 주의</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="baby">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s13" onchange="toggleShopItem('s13')" />
+                <div>
+                  <div class="shop-where">라라포트 아카짱혼포 · 유니클로</div>
+                  <h4 class="shop-name">유아 봄옷 · 실내복 · 장화/우비</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~1,000~3,000엔</span>
+            </div>
+            <p class="shop-tip">가벼운 봄 가디건, 캐릭터 실내복, 유아 장화 등 디자인·가격 모두 만족도 높음.</p>
+            <div class="r-badge-row">
+              <span class="r-badge ">라라포트 쇼핑</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="discount">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s14" onchange="toggleShopItem('s14')" />
+                <div>
+                  <div class="shop-where">돈키호테 나카스/텐진점</div>
+                  <h4 class="shop-name">돈키호테 실시간 할인 쿠폰 (최대 17%)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">11,000엔↑ +5% / 33,000엔↑ +7%</span>
+            </div>
+            <p class="shop-tip">면세 10% + 추가 5~7% 할인! ⚠️ 캡처 불가, 인터넷 연결된 실시간 링크 바코드 제시.</p>
+            <div class="r-badge-row">
+              <span class="r-badge r-badge-solid">🏷️ 최대 17% 할인</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="discount">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s15" onchange="toggleShopItem('s15')" />
+                <div>
+                  <div class="shop-where">돈키호테 · 드럭스토어</div>
+                  <h4 class="shop-name">동전파스 (로이히츠보코) · 샤론파스</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~600~1,200엔</span>
+            </div>
+            <p class="shop-tip">부모님·어른 선물 부동의 1위. 5,000엔 이상 면세 합산용으로 채우기 좋음.</p>
+            <div class="r-badge-row">
+              <span class="r-badge r-badge-solid">면세 합산 효자</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="discount">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s16" onchange="toggleShopItem('s16')" />
+                <div>
+                  <div class="shop-where">돈키호테 · 드럭스토어</div>
+                  <h4 class="shop-name">휴족시간 (발 쿨링 시트)</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~600~800엔</span>
+            </div>
+            <p class="shop-tip">유모차 끌고 많이 걷는 여행 중 밤에 필수! ⚠️ 현지에서 쓸 1팩은 면세 제외 결제!</p>
+            <div class="r-badge-row">
+              <span class="r-badge r-badge-warn">⚠️ 개봉용 분리</span>
+            </div>
+          </div>
+        
+
+          <div class="shop-card" data-shop-cat="discount">
+            <div class="shop-top">
+              <label class="shop-check-wrap">
+                <input type="checkbox" class="check-input js-only" data-shop-id="s17" onchange="toggleShopItem('s17')" />
+                <div>
+                  <div class="shop-where">마츠모토키요시 · 선드럭 · 돈키호테</div>
+                  <h4 class="shop-name">퍼펙트휩 · 케이트 립몬스터 · 로토 안약</h4>
+                </div>
+              </label>
+              <span class="shop-price tabular-nums">~400~1,600엔</span>
+            </div>
+            <p class="shop-tip">드럭스토어 관광객 쿠폰(3~7% 추가 할인) 적용 시 국내 대비 크게 절약.</p>
+            <div class="r-badge-row">
+              <span class="r-badge r-badge-solid">🏷️ 쿠폰 추가할인</span>
+            </div>
+          </div>
+        
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 5: 준비 체크리스트
+    ========================================================== -->
+    <section id="tab-checklist" class="tab-panel is-hidden">
+      <h2 class="section-divider no-js-only">✅ 여행 준비 체크리스트</h2>
+
+      <div class="card card-pad js-only" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 class="section-title">✅ D-Day 여행 준비 체크리스트</h2>
+            <p class="section-sub">만 27개월 · 4월 중순 기준. 체크 상태는 브라우저에 자동 저장됩니다.</p>
+          </div>
+          <div class="filter-bar">
+            <button type="button" onclick="toggleHideDone()" id="hide-done-btn" class="filter-btn">👁️ 미완료만 보기</button>
+            <button type="button" onclick="openResetModal()" class="filter-btn" style="color:var(--coral);border-color:rgba(214,79,51,0.3);background:var(--coral-soft);">🔄 초기화</button>
+          </div>
+        </div>
+        <form onsubmit="addCustomChecklistItem(event)" class="add-form">
+          <select id="new-item-cat" class="form-input">
+            <option value="d30">D-60 ~ D-14 핵심 예약</option>
+            <option value="d14">D-14 ~ D-3 티켓·등록</option>
+            <option value="docs">서류·결제·통신</option>
+            <option value="baby">27개월 유아 짐·봄옷</option>
+            <option value="return">귀국일 면세 수속</option>
+          </select>
+          <input id="new-item-text" type="text" class="form-input grow" placeholder="직접 추가할 준비물이나 할 일을 입력하세요..." required />
+          <button type="submit" class="btn-primary">+ 항목 추가</button>
+        </form>
+        <div class="filter-bar">
+          <button type="button" onclick="filterChecklist('all')" data-check-filter="all" class="filter-btn check-filter-btn active">전체</button>
+          <button type="button" onclick="filterChecklist('d30')" data-check-filter="d30" class="filter-btn check-filter-btn">D-60~14 예약</button>
+          <button type="button" onclick="filterChecklist('d14')" data-check-filter="d14" class="filter-btn check-filter-btn">D-14~3 티켓</button>
+          <button type="button" onclick="filterChecklist('docs')" data-check-filter="docs" class="filter-btn check-filter-btn">서류·결제</button>
+          <button type="button" onclick="filterChecklist('baby')" data-check-filter="baby" class="filter-btn check-filter-btn">유아 짐·봄옷</button>
+          <button type="button" onclick="filterChecklist('return')" data-check-filter="return" class="filter-btn check-filter-btn">귀국·면세</button>
+        </div>
+      </div>
+
+      <div id="checklist-container" style="display:flex;flex-direction:column;gap:16px;">
+        
+      <div class="card overflow-hidden">
+        <div class="check-cat-head">
+          <h3 class="check-cat-title">📌 D-60 ~ D-14 핵심 예약</h3>
+          <span class="check-count tabular-nums">0 / 4 완료</span>
+        </div>
+        <div class="check-list">
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">대구 직항 항공권 발권 (4월 중순 골든위크 전 · 소아 좌석 발권 + 하계 시간표 확인)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">숙소 확정(미야코 1순위) 및 침대가드·기저귀 휴지통·13F 미니풀 수영용 기저귀 사전 메일 문의</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">우오쿠라 (월 11:00) 예약 + 전화(092-433-5214)로 개별실 확약</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">저녁 식당 3곳 예약 (하나미도리 기온 / 하치베 / 다이토엔 본점)</span>
+        </label>
+      </div>
+    </div>
+      </div>
+    
+
+      <div class="card overflow-hidden">
+        <div class="check-cat-head">
+          <h3 class="check-cat-title">🎟️ D-14 ~ D-3 티켓·등록</h3>
+          <span class="check-count tabular-nums">0 / 6 완료</span>
+        </div>
+        <div class="check-list">
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">아카라쿠 (금 11:30 또는 항공편 연동 13:00) 좌식 개별실 + 어린이 런치(1,500엔, 2일전 필수) 예약</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">호빵맨 어린이 박물관 날짜 지정 웹 티켓 사전 구매 (3인)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">마린월드 우미노나카미치 사전 티켓 구매 (성인 2인 / 만 3세 미만 무료)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">후쿠오카 오모차 미술관(라라포트) 온라인 사전 예매 (성인 2 · 아동 1)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">Visit Japan Web 가족 전원(아이 포함) 입국·세관 QR 등록</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">해외 여행자보험 가입 (유아 현지 병원 대비)</span>
+        </label>
+      </div>
+    </div>
+      </div>
+    
+
+      <div class="card overflow-hidden">
+        <div class="check-cat-head">
+          <h3 class="check-cat-title">💳 서류·결제·통신</h3>
+          <span class="check-count tabular-nums">0 / 5 완료</span>
+        </div>
+        <div class="check-list">
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">여권 전원 확인 (유효기간 체크)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">일본 eSIM 개통 및 설정</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">해외 터치결제 카드 (Visa/JCB/Amex) 지참</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">엔화 현금 &amp; PayPay 준비 (웨스트 기온점·코인라커·페리 대비)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">110V 2구 어댑터 (돼지코) 2개 이상</span>
+        </label>
+      </div>
+    </div>
+      </div>
+    
+
+      <div class="card overflow-hidden">
+        <div class="check-cat-head">
+          <h3 class="check-cat-title">🌼 27개월 유아 짐·4월 봄옷</h3>
+          <span class="check-count tabular-nums">0 / 8 완료</span>
+        </div>
+        <div class="check-list">
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">휴대용 유모차 + 우비(봄비 대비) + 가벼운 블랭킷</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">아기띠 / 힙시트 (페리 승하선·계단/혼잡 구간 대비)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">4월 봄옷: 얇은 긴팔/반팔 레이어드 + 바람막이·가디건 + 봄 모자 + 유아 선크림</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">가벼운 피크닉 돗자리 (오호리 공원·우미노나카미치 해변공원용)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">기저귀 1~2일분만 챙기기 (현지 아카짱혼포 구매) + 수영용 기저귀(호텔 확인 후)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">상비약 (해열제·지사제·체온계·알레르기약·원래 박스 지참)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">육류 성분 없는 비상 간식 + 아기 김/가위 (소·돼지·닭·젤라틴 검역 주의)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">쇼핑용 대형 캐리어 절반 비워가기 (라라포트 쇼핑 대비)</span>
+        </label>
+      </div>
+    </div>
+      </div>
+    
+
+      <div class="card overflow-hidden">
+        <div class="check-cat-head">
+          <h3 class="check-cat-title">🧾 귀국일 면세 수속 체크</h3>
+          <span class="check-count tabular-nums">0 / 4 완료</span>
+        </div>
+        <div class="check-list">
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">일본 내 면세 구매품 미개봉·미섭취 유지</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">면세품만 캐리어 맨 위 또는 기내 가방에 별도 분리</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">출국 3시간 전 후쿠오카 공항 도착 (16:00~16:15 라라포트 출발)</span>
+        </label>
+      </div>
+    
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" class="check-input" />
+          <span class="check-text">수하물 위탁 전 국제선 3층 단말기 또는 전용 Wi-Fi 반출 확인</span>
+        </label>
+      </div>
+    </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 6: 교통·면세·예산
+    ========================================================== -->
+    <section id="tab-logistics" class="tab-panel is-hidden">
+      <h2 class="section-divider no-js-only">✈️ 교통 · 면세 · 예산 · 플랜 B</h2>
+
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+          <div>
+            <span class="chip chip-warn">2026년 11월 1일 개편</span>
+            <h2 class="section-title" style="margin-top:8px;">🧾 일본 면세 사후 환급(리펀드) 4단계</h2>
+          </div>
+          <div class="spec-box" style="padding:10px 14px;font-size:0.8rem;">
+            <div><strong>출국세(2026.07 인상):</strong> 1인 3,000엔 <strong class="text-coral">(3인 9,000엔)</strong></div>
+            <div><strong>후쿠오카 숙박세:</strong> 1인 1박 200~500엔 (현장 결제)</div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="spec-box"><span class="day-badge">STEP 01</span><div style="font-weight:800;margin:8px 0 4px;">세금 포함 결제</div><p style="font-size:0.82rem;color:#475569;">세금 포함 정가 결제 (세전 5,000엔 이상, 여권 제시).</p></div>
+          <div class="spec-box"><span class="day-badge" style="background:var(--coral);">STEP 02</span><div class="text-coral" style="font-weight:800;margin:8px 0 4px;">미개봉 유지</div><p style="font-size:0.82rem;color:#475569;"><strong>일본 내 개봉·섭취 불가</strong>. 캐리어 맨 위 분리!</p></div>
+          <div class="strat-box strat-coral"><span class="day-badge" style="background:var(--coral);">STEP 03</span><div class="text-coral" style="font-weight:800;margin:8px 0 4px;">위탁 전 반출 확인</div><p style="font-size:0.82rem;">국제선 3F 단말기 또는 전용 Wi-Fi로 <strong>짐 부치기 전 확인!</strong></p></div>
+          <div class="strat-box strat-sage"><span class="day-badge" style="background:var(--sage);">STEP 04</span><div class="text-sage" style="font-weight:800;margin:8px 0 4px;">위탁 및 환급</div><p style="font-size:0.82rem;">초록불 통과 후 위탁(빨간불 실물검사). 출국 후 환급.</p></div>
+        </div>
+
+        <div class="wifi-box">
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;color:#6EE7B7;">📡 후쿠오카 공항 Visit Japan Web 면세 확인 전용 Wi-Fi</div>
+            <div class="wifi-chips">
+              <span class="wifi-chip">SSID: <strong id="wifi-ssid">Customs_WiFi_For_TaxRefund</strong></span>
+              <span class="wifi-chip">PW: <strong id="wifi-pw" style="color:#6EE7B7;">jcustoms</strong></span>
+            </div>
+          </div>
+          <div class="filter-bar js-only">
+            <button type="button" class="font-btn" onclick="copyText('wifi-ssid','Wi-Fi SSID가 복사되었습니다.')">SSID 복사</button>
+            <button type="button" class="font-btn" style="background:var(--sage);border-color:var(--sage);" onclick="copyText('wifi-pw','Wi-Fi 비밀번호가 복사되었습니다.')">PW 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card overflow-hidden">
+          <div class="check-cat-head"><h3 class="section-title">🚕 공항 · 우미노나카미치 주요 교통</h3></div>
+          <div class="scroll-hint">← 표를 좌우로 밀어서 보세요 →</div>
+          <div class="table-scroll">
+            <table class="cmp-table" style="min-width:460px;">
+              <thead><tr><th>이동 수단</th><th>소요</th><th>성인 요금</th><th>추천도</th></tr></thead>
+              <tbody class="tabular-nums">
+                <tr class="row-sage"><td><strong>공항 → 하카타 택시</strong></td><td>15~20분</td><td><strong>1,500~2,000엔</strong></td><td class="text-sage"><strong>★★★★★</strong></td></tr>
+                <tr><td>니시테츠 직행버스</td><td>약 20분</td><td>400엔</td><td>★★★★</td></tr>
+                <tr><td>HEARTS 공항버스</td><td>20~30분</td><td>600엔</td><td>★★★</td></tr>
+                <tr class="row-sage"><td><strong>우미나카 라인 페리</strong></td><td>약 20분</td><td><strong>1,300엔</strong><br><span class="text-sage" style="font-size:0.72rem;">유아 1명 무료</span></td><td class="text-sage"><strong>★★★★★</strong></td></tr>
+                <tr><td>마린월드 → 하카타 택시</td><td>30~40분</td><td>5,000~6,500엔+</td><td>★★★★</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <span class="r-badge">⚡ 저공해 1·2종 50% 자동감면</span>
+            <h3 class="section-title" style="margin-top:10px;">대구국제공항 주차 팁</h3>
+            <p style="font-size:0.875rem;color:#475569;margin-top:6px;">전기·하이브리드(1·2종) 번호판 자동 <strong>50% 감면</strong>(3종 20%). <strong>금요일도 주말 요금</strong> 적용.</p>
+            <div class="spec-box tabular-nums" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:0.875rem;">
+              <div style="display:flex;justify-content:space-between;"><span>평일 (월~목)</span><span><strong class="text-navy">6,500원</strong> <s style="color:#94A3B8;font-size:0.78rem;">13,000</s></span></div>
+              <div style="display:flex;justify-content:space-between;"><span>주말 (금~일)·공휴일</span><span><strong class="text-navy">7,500원</strong> <s style="color:#94A3B8;font-size:0.78rem;">15,000</s></span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);">
+            <span style="font-size:0.8rem;font-weight:700;color:#64748B;">금~월 (3박 4일) 예상</span>
+            <strong class="text-navy tabular-nums">약 26,000 ~ 29,000원</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h3 class="section-title">💴 전체 여행 총예산 시뮬레이터 (항공·숙박·식비·쇼핑 총합)</h3>
+            <p class="section-sub">성인 2 + 만 27개월(소아 1) · 2027년 4월 중순 3박 4일 추정치 (항목별 금액 직접 조정 가능)</p>
+          </div>
+          <div class="fx-box js-only">
+            <label for="fx-rate">100엔 =</label>
+            <input id="fx-rate" type="number" value="920" step="10" min="500" max="1500" oninput="updateBudgetCalc()" class="fx-input tabular-nums" />
+            <span>원</span>
+          </div>
+        </div>
+
+        <!-- Interactive Options (Hotel / Flight / Shopping / Breakfast) -->
+        <div class="budget-controls js-only">
+          <div class="ctrl-item">
+            <label for="budget-hotel-select">🏨 숙소 선택 (3박 추정)</label>
+            <select id="budget-hotel-select" class="ctrl-input" onchange="onHotelPresetChange()">
+              <option value="miyako">미야코 호텔 하카타 (약 155만 원)</option>
+              <option value="nikko">호텔 닛코 후쿠오카 (약 125만 원)</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;color:var(--navy);cursor:pointer;">
+              <input type="checkbox" id="budget-breakfast-chk" onchange="updateBudgetCalc()" style="width:16px;height:16px;accent-color:var(--sage);" />
+              <span>호텔 조식 3일 포함 (+21,000~24,000엔)</span>
+            </label>
+          </div>
+          <div class="ctrl-item">
+            <label for="budget-flight-krw">✈️ 항공권 3인 왕복 (원, 출국세 9,000엔 포함)</label>
+            <input id="budget-flight-krw" type="number" value="900000" step="30000" min="300000" max="3000000" oninput="updateBudgetCalc()" class="ctrl-input tabular-nums" />
+            <span style="font-size:0.72rem;color:#64748B;font-weight:500;">티웨이 4월 1인 약 25~35만 × 3인 기준</span>
+          </div>
+          <div class="ctrl-item">
+            <label for="budget-shop-jpy">🛍️ 쇼핑·기념품 예산 (엔)</label>
+            <input id="budget-shop-jpy" type="number" value="30000" step="5000" min="0" max="500000" oninput="updateBudgetCalc()" class="ctrl-input tabular-nums" />
+            <span style="font-size:0.72rem;color:#64748B;font-weight:500;">아카짱혼포·돈키호테·간식·기념품 합산</span>
+          </div>
+        </div>
+
+        <!-- Detailed Category Breakdown (8 Cards in 4-col grid) -->
+        <div class="grid-4 tabular-nums">
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">✈️ 항공권 (3인 왕복)</div>
+            <div id="calc-flight" style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">900,000원</div>
+            <div style="font-size:0.74rem;color:var(--coral);font-weight:700;">출국세 9,000엔 포함</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">대구 직항 성인2 + 소아1</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🏨 숙소 3박 (금~월)</div>
+            <div id="calc-hotel" style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">1,550,000원</div>
+            <div id="calc-hotel-sub" style="font-size:0.74rem;color:var(--sage);font-weight:700;">미야코 호텔 기준</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">닛코 선택 시 약 125만 원</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🚗 주차·보험·통신(eSIM)</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">80,000원</div>
+            <div style="font-size:0.74rem;color:#475569;font-weight:700;">한국 사전 준비비</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">대구공항 주차 ~2.8만 + 보험/eSIM ~5.2만</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🍽️ 전체 식비 (3박 4일)</div>
+            <div id="calc-food-jpy" style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">53,620엔</div>
+            <div id="calc-food-krw" class="text-sage" style="font-weight:800;font-size:0.84rem;">약 493,304원</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">점심2(15,620)+저녁3·토점심·카페(38,000)</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🎟️ 주요 입장료 (4곳)</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">16,900엔</div>
+            <div id="calc-tickets" class="text-sage" style="font-weight:800;font-size:0.84rem;">약 155,480원</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">호빵맨·마린월드·해변공원·오모차</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🚕 현지 교통 (택시·페리·지하철)</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">18,000엔</div>
+            <div id="calc-trans" class="text-sage" style="font-weight:800;font-size:0.84rem;">약 165,600원</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">택시 4회+페리(2,600)+지하철·단거리</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🛍️ 쇼핑·기념품 예산</div>
+            <div id="calc-shop-jpy" style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">30,000엔</div>
+            <div id="calc-shop-krw" class="text-sage" style="font-weight:800;font-size:0.84rem;">약 276,000원</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">아카짱혼포·돈키호테·간식·기념품</div>
+          </div>
+          <div class="spec-box">
+            <div style="font-size:0.76rem;color:#64748B;font-weight:700;">🧾 후쿠오카 숙박세 (현장)</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:4px 0;">3,000엔</div>
+            <div id="calc-tax" class="text-sage" style="font-weight:800;font-size:0.84rem;">약 27,600원</div>
+            <div style="font-size:0.72rem;color:#64748B;margin-top:3px;">성인 2 × 500엔 × 3박 (현장 결제)</div>
+          </div>
+        </div>
+
+        <!-- Grand Total Banner -->
+        <div class="grand-total-box tabular-nums">
+          <div class="grand-split">
+            <div class="grand-subcard">
+              <div style="color:#CBD5E1;font-weight:600;">🇰🇷 한국 사전 결제 소계 (항공·숙소·주차/보험)</div>
+              <div id="calc-korea-sub" style="font-size:1.15rem;font-weight:800;color:#FFFFFF;margin-top:4px;">2,530,000원</div>
+            </div>
+            <div class="grand-subcard">
+              <div style="color:#CBD5E1;font-weight:600;">🇯🇵 일본 현지 지출 소계 (식비·입장·교통·쇼핑·숙박세)</div>
+              <div style="margin-top:4px;">
+                <span id="calc-japan-jpy" style="font-size:1.15rem;font-weight:800;color:#6EE7B7;">121,520엔</span>
+                <span id="calc-japan-krw" style="font-size:0.88rem;font-weight:700;color:#E2E8F0;margin-left:6px;">(약 1,117,984원)</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.18);">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:#CBD5E1;">👨‍👩‍👧 3인 가족 3박 4일 전체 여행 예상 총합</div>
+              <div style="font-size:0.74rem;color:#94A3B8;margin-top:2px;">※ 호텔 닛코 선택 시 약 30만 원 절감 · 실제 항공/숙소 특가에 따라 변동</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="calc-grand-total" style="font-size:1.65rem;font-weight:800;color:#6EE7B7;line-height:1.2;">약 3,647,984원</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:12px;">
+        <h3 class="section-title">🛡️ 돌발 상황별 플랜 B 대응 매뉴얼</h3>
+        <div id="planb-accordions" style="display:flex;flex-direction:column;gap:10px;">
+          
+      <div class="acc-item">
+        <button type="button" class="acc-head" onclick="toggleAccordion(0)">
+          <span class="acc-left">
+            <span class="acc-num tabular-nums">01</span>
+            <span class="acc-title">4월 하계 스케줄 변동 또는 연착 시 아카라쿠(L.O. 14:00) 대응</span>
+          </span>
+          <span id="acc-icon-0" class="acc-arrow js-only">▾</span>
+        </button>
+        <div id="acc-body-0" class="acc-body">티웨이 TW213이 08:20 출발이면 11:30 오픈런이 최적이고, 10:05 출발로 편성되면 13:00 예약이 알맞습니다. 연착으로 13:30 이후 도착이 예상되면 즉시 아카라쿠(092-472-1115)에 전화 확인 후, 불가 시 킷테 9F [오봉데고항]이나 쿠우텐 10F [와하치]로 바로 전환하세요.</div>
+      </div>
+    
+
+      <div class="acc-item">
+        <button type="button" class="acc-head" onclick="toggleAccordion(1)">
+          <span class="acc-left">
+            <span class="acc-num tabular-nums">02</span>
+            <span class="acc-title">일요일 우천·강풍 시 페리 운휴 &amp; 해변공원 대안</span>
+          </span>
+          <span id="acc-icon-1" class="acc-arrow js-only">▾</span>
+        </button>
+        <div id="acc-body-1" class="acc-body">파도로 우미나카 라인 페리가 운휴하면 하카타역에서 JR 열차(35~45분)로 마린월드만 방문하세요. 비가 많이 와 해변공원 야외 활동이 어렵다면 마린월드 후 택시로 조기 복귀해 [킷테·쿠우텐] 실내 코스 또는 보스 이 조 5F [팀랩 포레스트](3세 이하 무료, 아기띠 필수)로 전환할 수 있습니다.</div>
+      </div>
+    
+
+      <div class="acc-item">
+        <button type="button" class="acc-head" onclick="toggleAccordion(2)">
+          <span class="acc-left">
+            <span class="acc-num tabular-nums">03</span>
+            <span class="acc-title">월요일 라라포트 대형 코인라커 만석 및 공항 이동 여유</span>
+          </span>
+          <span id="acc-icon-2" class="acc-arrow js-only">▾</span>
+        </button>
+        <div id="acc-body-2" class="acc-body">평일 낮이라 여유가 있는 편이지만 대형 라커가 만석일 경우 도착 직후 1층 인포메이션에서 임시 보관 가능 구역을 확인하세요. 라라포트→공항 택시는 20~30분을 잡고 16:00~16:15에 출발해야 면세 사후환급 수속까지 안전합니다.</div>
+      </div>
+    
+
+      <div class="acc-item">
+        <button type="button" class="acc-head" onclick="toggleAccordion(3)">
+          <span class="acc-left">
+            <span class="acc-num tabular-nums">04</span>
+            <span class="acc-title">만 27개월 침대 낙상·목욕·야외 온천풀 현장 변수 대응</span>
+          </span>
+          <span id="acc-icon-3" class="acc-arrow js-only">▾</span>
+        </button>
+        <div id="acc-body-3" class="acc-body">만 27개월은 미야코 호텔 아기침대 기준(24개월 이내)을 초과하므로 18~60개월 무료 지원되는 침대 가드를 반드시 사전 요청하세요. 닛코 호텔 선택 시 2025년 리뉴얼 트윈 헐리우드 세팅이나 다다미 화실을 문의하고, 미야코 13F 야외 미니풀은 수영용 기저귀 허용 여부를 출국 전 메일로 미리 확인해 두세요.</div>
+      </div>
+    
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Enable interactive JS mode (if blocked by QuickLook, static HTML remains beautifully visible!)
+    document.body.classList.add('js-enabled');
+
+    const MAP_PLACES = [{"id": "miyako", "name": "미야코 호텔 하카타 (1순위 숙소)", "jpName": "都ホテル 博多", "category": "hotel", "color": "#1B365D", "icon": "🏨", "lat": 33.589694, "lng": 130.422806, "dayLabel": "전 일정 거점 (1순위)", "note": "치쿠시구치 도보 1분 · 세신공간 분리 욕실 · 18~60개월 침대가드 무료 · 2F 우오쿠라"}, {"id": "nikko", "name": "호텔 닛코 후쿠오카 (차선 숙소)", "jpName": "ホテル日航福岡", "category": "hotel", "color": "#334155", "icon": "🏨", "lat": 33.59148, "lng": 130.4174, "dayLabel": "숙소 대안 (하카타구치)", "note": "하카타구치 지하 P5 도보 3분 · 2025.09 리뉴얼 트윈 / 70㎡ 화실 · 2F 세레나"}, {"id": "airport", "name": "후쿠오카 공항 국제선 터미널", "jpName": "福岡空港 国際線ターミナル", "category": "spot", "color": "#0284C7", "icon": "✈️", "lat": 33.58513, "lng": 130.44417, "dayLabel": "Day 1 입국 · Day 4 귀국", "note": "1F 1번 출구 택시(하카타 15~20분) · 귀국 시 3F 위탁 전 면세 반출 확인 필수"}, {"id": "canalcity", "name": "캐널시티 하카타", "jpName": "キャナルシティ博多", "category": "spot", "color": "#1F7A68", "icon": "🎡", "lat": 33.58961, "lng": 130.41162, "dayLabel": "Day 1 (금) 오후", "note": "10:00~21:00 · 분수쇼·실내 쇼핑·쾌적한 수유실 동선"}, {"id": "anpanman", "name": "후쿠오카 호빵맨 어린이 박물관", "jpName": "福岡アンパンマンこどもミュージアムinモール", "category": "spot", "color": "#1F7A68", "icon": "🧸", "lat": 33.5935, "lng": 130.408, "dayLabel": "Day 2 (토) 10:00 오픈런", "note": "하카타 리버레인 5~6F · 10:00~17:00 · 만 1세+ 2,000~2,200엔 (사전 웹티켓)"}, {"id": "ohori", "name": "오호리 공원 (봄 피크닉)", "jpName": "大濠公園", "category": "spot", "color": "#1F7A68", "icon": "🌸", "lat": 33.58758, "lng": 130.37695, "dayLabel": "Day 2 (토) 오후", "note": "평탄한 호수 산책로(유모차 최적) · 돗자리 휴식 · 마이즈루 공원 인접"}, {"id": "onebldg", "name": "원 후쿠오카 빌딩 (ONE FUKUOKA BLDG.)", "jpName": "ONE FUKUOKA BLDG.", "category": "spot", "color": "#1F7A68", "icon": "🏢", "lat": 33.59058, "lng": 130.4004, "dayLabel": "Day 2 (토) 16:30 신상 스팟", "note": "2025.04 오픈 텐진역 직결 · 츠타야 북스 · 아코메야 도쿄 · 카페 키츠네"}, {"id": "bayside", "name": "하카타 부두 (우미나카 라인 페리)", "jpName": "ベイサイドプレイス博多", "category": "spot", "color": "#0284C7", "icon": "⛴️", "lat": 33.60378, "lng": 130.39886, "dayLabel": "Day 3 (일) 10:05 페리 탑승", "note": "마린월드까지 고속선 20분 · 성인 1,300엔 / 미취학아동 1명 무료"}, {"id": "marineworld", "name": "마린월드 우미노나카미치", "jpName": "マリンワールド海の中道", "category": "spot", "color": "#1F7A68", "icon": "🐬", "lat": 33.66083, "lng": 130.36333, "dayLabel": "Day 3 (일) 오전", "note": "4월 09:30~17:30 · 돌고래·바다사자 쇼 · 성인 2,500엔 / 만 3세 미만 무료"}, {"id": "seasidepark", "name": "우미노나카미치 해변공원 (네모필라·동물의 숲)", "jpName": "海の中道海浜公園", "category": "spot", "color": "#1F7A68", "icon": "🌼", "lat": 33.66422, "lng": 130.36142, "dayLabel": "Day 3 (일) 4월 하이라이트", "note": "4월 무휴(09:30~17:30) · 네모필라 100만 송이 + 동물의 숲 · 성인 450엔 / 유아 무료"}, {"id": "lalaport", "name": "라라포트 후쿠오카 (오모차 미술관·아카짱혼포)", "jpName": "ららぽーと福岡", "category": "spot", "color": "#1F7A68", "icon": "🛍️", "lat": 33.56473, "lng": 130.4403, "dayLabel": "Day 4 (월) 오후", "note": "오모차 미술관(0~2세 전용관) · 3F 아카짱혼포 & 푸드 포레스트 · 대형 코인라커"}, {"id": "akaraku", "name": "아카라쿠 (호텔 클리오 코트 3F)", "jpName": "博多 赤らく", "category": "food", "color": "#D64F33", "icon": "🍱", "lat": 33.5897, "lng": 130.4219, "dayLabel": "Day 1 (금) 11:30 점심", "note": "전 좌석 완전 개별실 · 평일 정식 2,500~3,000엔 · 어린이 런치 1,500엔(2일전 예약)"}, {"id": "hanamidori", "name": "하카타 하나미도리 기온점", "jpName": "博多華味鳥 祇園店", "category": "food", "color": "#D64F33", "icon": "🍲", "lat": 33.592166, "lng": 130.414279, "dayLabel": "Day 1 (금) 18:00 저녁", "note": "담백한 닭고기 전골(미즈타키) · 개별실 사전 예약 권장"}, {"id": "west", "name": "웨스트 기온점 (우동)", "jpName": "うどんウエスト 祇園店", "category": "food", "color": "#D64F33", "icon": "🍜", "lat": 33.592757, "lng": 130.415321, "dayLabel": "Day 2 (토) 12:30 점심", "note": "부드러운 육수·면 · 유아 친화 · ⚠️ 교통IC 불가 (현금/PayPay 준비)"}, {"id": "andlocals", "name": "앤드로컬스 오호리공원", "jpName": "＆LOCALS 大濠公園", "category": "food", "color": "#D64F33", "icon": "🍵", "lat": 33.585811, "lng": 130.376323, "dayLabel": "Day 2 (토) 오후 카페", "note": "화~일 09:00~18:30 (월요일 휴무) · 호수 뷰 말차·유부초밥 휴식"}, {"id": "hachibei", "name": "야키토리 하치베 (솔라리아 플라자 6F)", "jpName": "焼とりの八兵衛 ソラリアプラザ店", "category": "food", "color": "#D64F33", "icon": "🍢", "lat": 33.589015, "lng": 130.398842, "dayLabel": "Day 2 (토) 17:45 저녁", "note": "소파 벤치 옆 유모차 그대로 배치 가능 · 쇼핑몰 내 수유실 인접"}, {"id": "daitoen", "name": "다이토엔 본점 (야키니쿠)", "jpName": "焼肉・冷麺 大東園 本店", "category": "food", "color": "#D64F33", "icon": "🥩", "lat": 33.592765, "lng": 130.411416, "dayLabel": "Day 3 (일) 18:00 저녁", "note": "연중무휴 (주말 11:30~23:00 브레이크타임 없음) · 인기 야키니쿠 사전 예약 필수"}, {"id": "uokura", "name": "우오쿠라 (미야코 호텔 2F)", "jpName": "博多 魚蔵 都ホテル店", "category": "food", "color": "#D64F33", "icon": "🐟", "lat": 33.58955, "lng": 130.42312, "dayLabel": "Day 4 (월) 11:00 점심", "note": "미야코 호텔 2F · 평일 정식 2,200엔 / 어린이 고젠 1,320엔 · 개별실 전화 확약"}, {"id": "bincho", "name": "히츠마부시 빈쵸 (나카스카와바타)", "jpName": "ひつまぶし備長 中洲川端店", "category": "backup", "color": "#D97706", "icon": "✨", "lat": 33.595646, "lng": 130.40616, "dayLabel": "신규 추천 (호빵맨 도보권)", "note": "사전 예약 가능한 장어덮밥 · 웨이팅 긴 요시즈카 우나기야의 깔끔한 대안"}, {"id": "kitte", "name": "킷테 하카타 (오봉데고항 9F · 타지마야/진딘로우 10F)", "jpName": "KITTE博多", "category": "backup", "color": "#D97706", "icon": "🏬", "lat": 33.588867, "lng": 130.419373, "dayLabel": "하카타역 실내 백업", "note": "6·10F 수유실 · 오봉데고항(키즈메뉴 780~890엔) · 타지마야(2~4인 개별실·3세↓ 무료)"}, {"id": "kuuten", "name": "아뮤플라자 쿠우텐 (와하치·하마다야 10F / 우오가시 B1F)", "jpName": "アミュプラザ博多 くうてん", "category": "backup", "color": "#D97706", "icon": "🏬", "lat": 33.589813, "lng": 130.420422, "dayLabel": "하카타역 실내 백업", "note": "와하치(어린이 고젠 680엔·장난감) · 하마다야(개별실) · B1F 우오가시 회전초밥"}, {"id": "issho", "name": "잇쇼 후쿠오카 본점", "jpName": "博多前炉ばた 一承 福岡本店", "category": "backup", "color": "#D97706", "icon": "🍽️", "lat": 33.592338, "lng": 130.415666, "dayLabel": "하카타구치 백업", "note": "2인부터 호리고타쓰 개별실 · 유모차 입점 안내 · 닛코 도보 4~5분"}, {"id": "royalhost", "name": "로얄호스트 스미요시점", "jpName": "ロイヤルホスト 住吉店", "category": "backup", "color": "#D97706", "icon": "🍽️", "lat": 33.584685, "lng": 130.414496, "dayLabel": "가장 편안한 패밀리 백업", "note": "08:00~23:00 · 전관 금연 · 부드러운 함바그/오므라이스 · 유아 의자 완비"}];
+    const DEFAULT_CHECKLIST = [{"id": "c1", "cat": "d30", "text": "대구 직항 항공권 발권 (4월 중순 골든위크 전 · 소아 좌석 발권 + 하계 시간표 확인)", "done": false}, {"id": "c2", "cat": "d30", "text": "숙소 확정(미야코 1순위) 및 침대가드·기저귀 휴지통·13F 미니풀 수영용 기저귀 사전 메일 문의", "done": false}, {"id": "c3", "cat": "d30", "text": "우오쿠라 (월 11:00) 예약 + 전화(092-433-5214)로 개별실 확약", "done": false}, {"id": "c4", "cat": "d30", "text": "저녁 식당 3곳 예약 (하나미도리 기온 / 하치베 / 다이토엔 본점)", "done": false}, {"id": "c5", "cat": "d14", "text": "아카라쿠 (금 11:30 또는 항공편 연동 13:00) 좌식 개별실 + 어린이 런치(1,500엔, 2일전 필수) 예약", "done": false}, {"id": "c6", "cat": "d14", "text": "호빵맨 어린이 박물관 날짜 지정 웹 티켓 사전 구매 (3인)", "done": false}, {"id": "c7", "cat": "d14", "text": "마린월드 우미노나카미치 사전 티켓 구매 (성인 2인 / 만 3세 미만 무료)", "done": false}, {"id": "c8", "cat": "d14", "text": "후쿠오카 오모차 미술관(라라포트) 온라인 사전 예매 (성인 2 · 아동 1)", "done": false}, {"id": "c9", "cat": "d14", "text": "Visit Japan Web 가족 전원(아이 포함) 입국·세관 QR 등록", "done": false}, {"id": "c10", "cat": "d14", "text": "해외 여행자보험 가입 (유아 현지 병원 대비)", "done": false}, {"id": "c11", "cat": "docs", "text": "여권 전원 확인 (유효기간 체크)", "done": false}, {"id": "c12", "cat": "docs", "text": "일본 eSIM 개통 및 설정", "done": false}, {"id": "c13", "cat": "docs", "text": "해외 터치결제 카드 (Visa/JCB/Amex) 지참", "done": false}, {"id": "c14", "cat": "docs", "text": "엔화 현금 & PayPay 준비 (웨스트 기온점·코인라커·페리 대비)", "done": false}, {"id": "c15", "cat": "docs", "text": "110V 2구 어댑터 (돼지코) 2개 이상", "done": false}, {"id": "c16", "cat": "baby", "text": "휴대용 유모차 + 우비(봄비 대비) + 가벼운 블랭킷", "done": false}, {"id": "c17", "cat": "baby", "text": "아기띠 / 힙시트 (페리 승하선·계단/혼잡 구간 대비)", "done": false}, {"id": "c18", "cat": "baby", "text": "4월 봄옷: 얇은 긴팔/반팔 레이어드 + 바람막이·가디건 + 봄 모자 + 유아 선크림", "done": false}, {"id": "c19", "cat": "baby", "text": "가벼운 피크닉 돗자리 (오호리 공원·우미노나카미치 해변공원용)", "done": false}, {"id": "c20", "cat": "baby", "text": "기저귀 1~2일분만 챙기기 (현지 아카짱혼포 구매) + 수영용 기저귀(호텔 확인 후)", "done": false}, {"id": "c21", "cat": "baby", "text": "상비약 (해열제·지사제·체온계·알레르기약·원래 박스 지참)", "done": false}, {"id": "c22", "cat": "baby", "text": "육류 성분 없는 비상 간식 + 아기 김/가위 (소·돼지·닭·젤라틴 검역 주의)", "done": false}, {"id": "c23", "cat": "baby", "text": "쇼핑용 대형 캐리어 절반 비워가기 (라라포트 쇼핑 대비)", "done": false}, {"id": "c24", "cat": "return", "text": "일본 내 면세 구매품 미개봉·미섭취 유지", "done": false}, {"id": "c25", "cat": "return", "text": "면세품만 캐리어 맨 위 또는 기내 가방에 별도 분리", "done": false}, {"id": "c26", "cat": "return", "text": "출국 3시간 전 후쿠오카 공항 도착 (16:00~16:15 라라포트 출발)", "done": false}, {"id": "c27", "cat": "return", "text": "수하물 위탁 전 국제선 3층 단말기 또는 전용 Wi-Fi 반출 확인", "done": false}];
+    const CHECKLIST_CATS = {"d30": {"title": "D-60 ~ D-14 핵심 예약", "icon": "📌"}, "d14": {"title": "D-14 ~ D-3 티켓·등록", "icon": "🎟️"}, "docs": {"title": "서류·결제·통신", "icon": "💳"}, "baby": {"title": "27개월 유아 짐·4월 봄옷", "icon": "🌼"}, "return": {"title": "귀국일 면세 수속 체크", "icon": "🧾"}};
+    const DAY_ROUTES = {
+      day1: ['airport', 'miyako', 'akaraku', 'canalcity', 'hanamidori'],
+      day2: ['miyako', 'anpanman', 'west', 'ohori', 'andlocals', 'onebldg', 'hachibei'],
+      day3: ['miyako', 'bayside', 'marineworld', 'seasidepark', 'daitoen'],
+      day4: ['miyako', 'uokura', 'lalaport', 'airport']
+    };
+    const DAY_ROUTE_COLORS = { day1: '#1B365D', day2: '#D64F33', day3: '#1F7A68', day4: '#7C3AED' };
+    const MAP_TILE_STYLES = [
+      { label: 'Esri 스트리트', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', options: { maxZoom: 19, attribution: 'Tiles &copy; Esri' } },
+      { label: '일본 국토지리원', url: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', options: { maxZoom: 18, attribution: '国土地理院 地理院タイル' } },
+      { label: 'OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' } }
+    ];
+
+    const STORAGE_KEY_CHECK = 'fukuoka_27m_apr2027_checklist_v2';
+    const STORAGE_KEY_SHOP = 'fukuoka_27m_apr2027_shop_v4';
+    const STORAGE_KEY_FX = 'fukuoka_27m_apr2027_fx_v2';
+    const STORAGE_KEY_FONT = 'fukuoka_27m_apr2027_font_v2';
+    const SHOPPING_TOTAL = 17;
+    let boughtShopIds = [];
+
+    let checklistState = [];
+    let currentCheckFilter = 'all';
+    let hideDoneItems = false;
+    let travelMap = null, mapTileLayer = null, mapMarkersLayer = null, mapRouteLayer = null;
+    let markerRegistry = {}, currentMapCat = 'all', currentMapDay = 'none', mapTileIndex = 0, activePlaceId = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CHECK);
+        checklistState = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        const savedFx = localStorage.getItem(STORAGE_KEY_FX);
+        if (savedFx) document.getElementById('fx-rate').value = savedFx;
+        const savedShop = localStorage.getItem(STORAGE_KEY_SHOP);
+        if (savedShop) boughtShopIds = JSON.parse(savedShop);
+        if (localStorage.getItem(STORAGE_KEY_FONT) === 'large') {
+          document.documentElement.classList.add('large-text');
+          document.getElementById('font-toggle-label').textContent = '글자 보통 크기';
+        }
+      } catch (e) {
+        checklistState = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      }
+    }
+
+    function saveChecklist() {
+      try { localStorage.setItem(STORAGE_KEY_CHECK, JSON.stringify(checklistState)); } catch (e) {}
+      updateHeaderProgress();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function toggleFontSize() {
+      const isLarge = document.documentElement.classList.toggle('large-text');
+      document.getElementById('font-toggle-label').textContent = isLarge ? '글자 보통 크기' : '글자 크게 보기';
+      try { localStorage.setItem(STORAGE_KEY_FONT, isLarge ? 'large' : 'normal'); } catch (e) {}
+      showToast(isLarge ? '큰 글씨 모드로 전환했습니다.' : '보통 글씨 모드로 전환했습니다.', '🔍');
+    }
+
+    function copyText(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const ta = document.createElement('textarea');
+      ta.value = el.textContent.trim();
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg || '복사되었습니다.'); } catch (e) { showToast('직접 선택해 복사해 주세요.', '⚠️'); }
+      document.body.removeChild(ta);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('is-hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('is-hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('tab-btn-' + tabId);
+      if (btn) btn.classList.add('active');
+      if (tabId === 'map') setTimeout(() => initOrRefreshMap(), 80);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Tab 1 filters
+    function filterDays(dayId) {
+      document.querySelectorAll('.day-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-day-filter') === dayId);
+      });
+      document.querySelectorAll('.day-card').forEach(c => {
+        c.style.display = (dayId === 'all' || c.getAttribute('data-day') === dayId) ? '' : 'none';
+      });
+    }
+    function togglePlanBInline(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('is-open');
+    }
+
+    // Tab 3 restaurant filters
+    function filterRestaurants(key) {
+      document.querySelectorAll('.rest-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-rest-filter') === key);
+      });
+      document.querySelectorAll('#restaurant-grid .rest-card').forEach(c => {
+        c.style.display = (key === 'all' || c.getAttribute('data-area') === key) ? '' : 'none';
+      });
+    }
+
+    // Tab 4 checklist
+    function filterChecklist(cat) {
+      currentCheckFilter = cat;
+      document.querySelectorAll('.check-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-check-filter') === cat);
+      });
+      renderChecklist();
+    }
+    function toggleHideDone() {
+      hideDoneItems = !hideDoneItems;
+      const btn = document.getElementById('hide-done-btn');
+      btn.classList.toggle('active-sage', hideDoneItems);
+      btn.textContent = hideDoneItems ? '👁️ 전체 보기' : '👁️ 미완료만 보기';
+      renderChecklist();
+    }
+    function toggleCheckItem(id) {
+      const it = checklistState.find(i => i.id === id);
+      if (it) { it.done = !it.done; saveChecklist(); renderChecklist(); }
+    }
+    function deleteCheckItem(id) {
+      checklistState = checklistState.filter(i => i.id !== id);
+      saveChecklist(); renderChecklist(); showToast('항목이 삭제되었습니다.', '🗑️');
+    }
+    function addCustomChecklistItem(e) {
+      e.preventDefault();
+      const cat = document.getElementById('new-item-cat').value;
+      const inp = document.getElementById('new-item-text');
+      const text = inp.value.trim();
+      if (!text) return;
+      checklistState.push({ id: 'custom_' + Date.now(), cat, text, done: false, custom: true });
+      inp.value = ''; saveChecklist(); renderChecklist(); showToast('새 준비 항목이 추가되었습니다.');
+    }
+    function openResetModal() { document.getElementById('reset-modal').classList.add('open'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
+    function confirmResetChecklist() {
+      checklistState = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      saveChecklist(); renderChecklist(); closeResetModal(); showToast('체크리스트를 초기화했습니다.');
+    }
+    function updateHeaderProgress() {
+      const total = checklistState.length;
+      const done = checklistState.filter(i => i.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('header-progress-text').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+    }
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const keys = currentCheckFilter === 'all' ? Object.keys(CHECKLIST_CATS) : [currentCheckFilter];
+      container.innerHTML = keys.map(k => {
+        const all = checklistState.filter(i => i.cat === k);
+        const list = hideDoneItems ? all.filter(i => !i.done) : all;
+        const done = all.filter(i => i.done).length;
+        const meta = CHECKLIST_CATS[k];
+        const allDone = done === all.length && all.length > 0;
+        return `
+          <div class="card overflow-hidden">
+            <div class="check-cat-head">
+              <h3 class="check-cat-title">${meta.icon} ${meta.title}</h3>
+              <span class="check-count tabular-nums ${allDone ? 'all-done' : ''}">${done} / ${all.length} 완료</span>
+            </div>
+            <div class="check-list">
+              ${list.length === 0
+                ? `<div style="padding:18px;text-align:center;font-size:0.875rem;color:#94A3B8;">${hideDoneItems ? '모든 항목을 완료했습니다! 🎉' : '항목이 없습니다.'}</div>`
+                : list.map(it => `
+                  <div class="check-row">
+                    <label class="check-label">
+                      <input type="checkbox" class="check-input" ${it.done ? 'checked' : ''} onchange="toggleCheckItem('${it.id}')" />
+                      <span class="check-text ${it.done ? 'done' : ''}">${it.text}</span>
+                    </label>
+                    ${it.custom ? `<button type="button" style="color:#94A3B8;font-size:0.9rem;padding:4px 8px;" onclick="deleteCheckItem('${it.id}')">✕</button>` : ''}
+                  </div>
+                `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Shopping Tab filters & bought state
+    function filterShopping(cat) {
+      document.querySelectorAll('.shop-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-shop-filter') === cat);
+      });
+      document.querySelectorAll('#shopping-grid .shop-card').forEach(c => {
+        c.style.display = (cat === 'all' || c.getAttribute('data-shop-cat') === cat) ? '' : 'none';
+      });
+    }
+    function toggleShopItem(id) {
+      if (boughtShopIds.includes(id)) boughtShopIds = boughtShopIds.filter(x => x !== id);
+      else boughtShopIds.push(id);
+      try { localStorage.setItem(STORAGE_KEY_SHOP, JSON.stringify(boughtShopIds)); } catch (e) {}
+      syncShoppingUI();
+    }
+    function syncShoppingUI() {
+      document.querySelectorAll('#shopping-grid input[data-shop-id]').forEach(inp => {
+        const id = inp.getAttribute('data-shop-id');
+        const checked = boughtShopIds.includes(id);
+        inp.checked = checked;
+        const card = inp.closest('.shop-card');
+        if (card) card.classList.toggle('bought', checked);
+      });
+      const pill = document.getElementById('shop-progress-pill');
+      if (pill) pill.textContent = `${boughtShopIds.length} / ${SHOPPING_TOTAL} 구매 완료`;
+    }
+
+    // Tab 6 Grand Total Budget Simulator
+    function onHotelPresetChange() {
+      updateBudgetCalc();
+    }
+    function updateBudgetCalc() {
+      const r = parseFloat(document.getElementById('fx-rate').value) || 920;
+      try { localStorage.setItem(STORAGE_KEY_FX, r); } catch (e) {}
+
+      const hotelSel = document.getElementById('budget-hotel-select');
+      const hotelKey = hotelSel ? hotelSel.value : 'miyako';
+      const includeBf = document.getElementById('budget-breakfast-chk')?.checked || false;
+      const flightKrw = Math.max(0, parseInt(document.getElementById('budget-flight-krw')?.value, 10) || 900000);
+      const shopJpy = Math.max(0, parseInt(document.getElementById('budget-shop-jpy')?.value, 10) || 0);
+
+      const hotelKrw = hotelKey === 'nikko' ? 1250000 : 1550000;
+      const bfJpy = includeBf ? (hotelKey === 'nikko' ? 24000 : 21000) : 0;
+      const koreaEtcKrw = 80000; // 대구공항 주차 ~28,000 + 보험/eSIM ~52,000
+
+      const foodJpy = 53620 + bfJpy;
+      const ticketsJpy = 16900;
+      const transJpy = 18000;
+      const taxJpy = 3000;
+
+      const japanTotalJpy = foodJpy + ticketsJpy + transJpy + shopJpy + taxJpy;
+      const japanTotalKrw = Math.round((japanTotalJpy / 100) * r);
+      const koreaTotalKrw = flightKrw + hotelKrw + koreaEtcKrw;
+      const grandTotalKrw = koreaTotalKrw + japanTotalKrw;
+
+      const fmtKrw = v => v.toLocaleString('ko-KR') + '원';
+      const fmtJpy = v => v.toLocaleString('ko-KR') + '엔';
+      const jpyToKrwStr = j => '약 ' + Math.round((j / 100) * r).toLocaleString('ko-KR') + '원';
+
+      document.getElementById('calc-flight').textContent = fmtKrw(flightKrw);
+      document.getElementById('calc-hotel').textContent = fmtKrw(hotelKrw);
+      document.getElementById('calc-hotel-sub').textContent = hotelKey === 'nikko' ? '호텔 닛코 기준 (절감)' : '미야코 호텔 기준';
+      document.getElementById('calc-food-jpy').textContent = fmtJpy(foodJpy);
+      document.getElementById('calc-food-krw').textContent = jpyToKrwStr(foodJpy);
+      document.getElementById('calc-tickets').textContent = jpyToKrwStr(ticketsJpy);
+      document.getElementById('calc-trans').textContent = jpyToKrwStr(transJpy);
+      document.getElementById('calc-shop-jpy').textContent = fmtJpy(shopJpy);
+      document.getElementById('calc-shop-krw').textContent = jpyToKrwStr(shopJpy);
+      document.getElementById('calc-tax').textContent = jpyToKrwStr(taxJpy);
+
+      document.getElementById('calc-korea-sub').textContent = fmtKrw(koreaTotalKrw);
+      document.getElementById('calc-japan-jpy').textContent = fmtJpy(japanTotalJpy);
+      document.getElementById('calc-japan-krw').textContent = `(${jpyToKrwStr(japanTotalJpy)})`;
+      document.getElementById('calc-grand-total').textContent = '약 ' + fmtKrw(grandTotalKrw);
+    }
+    function toggleAccordion(idx) {
+      const body = document.getElementById(`acc-body-${idx}`);
+      const icon = document.getElementById(`acc-icon-${idx}`);
+      if (!body) return;
+      const opened = body.classList.toggle('is-open');
+      if (icon) icon.style.transform = opened ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    // Map Tab (Leaflet)
+    function initOrRefreshMap() {
+      if (typeof L === 'undefined') {
+        const el = document.getElementById('travel-map');
+        if (el) el.innerHTML = '<div style="padding:32px;text-align:center;color:#475569;font-size:0.9rem;">오프라인 상태이거나 지도 스크립트를 불러올 수 없습니다.<br>오른쪽 장소 목록의 <strong>구글 지도 열기</strong> 링크를 이용해 주세요.</div>';
+        return;
+      }
+      if (!travelMap) {
+        travelMap = L.map('travel-map', { zoomControl: true }).setView([33.5905, 130.4090], 14);
+        applyMapTileLayer();
+        mapMarkersLayer = L.layerGroup().addTo(travelMap);
+        mapRouteLayer = L.layerGroup().addTo(travelMap);
+        renderMapContent(true);
+      } else {
+        travelMap.invalidateSize();
+      }
+    }
+    function applyMapTileLayer() {
+      if (mapTileLayer) travelMap.removeLayer(mapTileLayer);
+      const st = MAP_TILE_STYLES[mapTileIndex];
+      mapTileLayer = L.tileLayer(st.url, st.options).addTo(travelMap);
+      const btn = document.getElementById('map-tile-btn');
+      if (btn) btn.textContent = `🗺️ 지도: ${st.label} (전환)`;
+    }
+    function toggleMapTileStyle() {
+      mapTileIndex = (mapTileIndex + 1) % MAP_TILE_STYLES.length;
+      if (travelMap) applyMapTileLayer();
+    }
+    function setMapCategory(cat) {
+      currentMapCat = cat;
+      if (cat !== 'all') currentMapDay = 'none';
+      updateMapFilterButtons();
+      renderMapContent(true);
+    }
+    function setMapDay(dayKey) {
+      currentMapDay = dayKey;
+      if (dayKey !== 'none') currentMapCat = 'all';
+      updateMapFilterButtons();
+      renderMapContent(true);
+    }
+    function updateMapFilterButtons() {
+      document.querySelectorAll('.map-cat-btn').forEach(b => {
+        b.classList.toggle('active', currentMapDay === 'none' && b.getAttribute('data-map-cat') === currentMapCat);
+      });
+      document.querySelectorAll('.map-day-btn').forEach(b => {
+        b.classList.toggle('active-coral', b.getAttribute('data-map-day') === currentMapDay);
+      });
+    }
+    function getFilteredMapPlaces() {
+      if (currentMapDay !== 'none') {
+        return (DAY_ROUTES[currentMapDay] || []).map(id => MAP_PLACES.find(p => p.id === id)).filter(Boolean);
+      }
+      return currentMapCat === 'all' ? MAP_PLACES : MAP_PLACES.filter(p => p.category === currentMapCat);
+    }
+    function renderMapContent(shouldFit) {
+      if (!travelMap) return;
+      mapMarkersLayer.clearLayers();
+      mapRouteLayer.clearLayers();
+      markerRegistry = {};
+      const places = getFilteredMapPlaces();
+      document.getElementById('map-count-label').textContent = `표시 중: ${places.length}곳`;
+      const latLngs = [];
+
+      places.forEach((p, idx) => {
+        const step = currentMapDay !== 'none' ? `<span class="custom-pin-step">${idx + 1}</span>` : '';
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="position:relative;"><div class="custom-pin" style="background:${p.color};">${p.icon}</div>${step}</div>`,
+          iconSize: [36, 36], iconAnchor: [18, 18], popupAnchor: [0, -20]
+        });
+        const gmap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.jpName)}`;
+        const popup = `
+          <div style="min-width:205px;max-width:250px;font-family:-apple-system,sans-serif;">
+            <div style="font-size:11px;font-weight:800;color:${p.color};">${currentMapDay !== 'none' ? 'STEP ' + (idx + 1) + ' · ' : ''}${p.dayLabel}</div>
+            <div style="font-size:14.5px;font-weight:800;color:#1B365D;margin-top:2px;">${p.name}</div>
+            <div style="font-size:11px;color:#64748B;">${p.jpName}</div>
+            <p style="font-size:12px;color:#334155;line-height:1.5;margin:8px 0 10px;">${p.note}</p>
+            <a href="${gmap}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#1B365D;color:#fff;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;text-decoration:none;">📍 구글 지도에서 보기 ↗</a>
+          </div>
+        `;
+        const m = L.marker([p.lat, p.lng], { icon }).bindPopup(popup).addTo(mapMarkersLayer);
+        m.on('click', () => { activePlaceId = p.id; renderMapPlaceList(places); });
+        markerRegistry[p.id] = m;
+        latLngs.push([p.lat, p.lng]);
+      });
+
+      if (currentMapDay !== 'none' && latLngs.length >= 2) {
+        L.polyline(latLngs, { color: DAY_ROUTE_COLORS[currentMapDay] || '#1B365D', weight: 4, opacity: 0.78, dashArray: '8, 8' }).addTo(mapRouteLayer);
+      }
+      renderMapPlaceList(places);
+      if (shouldFit && latLngs.length) {
+        if (currentMapDay === 'none' && currentMapCat === 'all') focusHakataTenjin();
+        else travelMap.fitBounds(L.latLngBounds(latLngs), { padding: [42, 42], maxZoom: 15 });
+      }
+    }
+    function renderMapPlaceList(places) {
+      document.getElementById('map-place-list').innerHTML = places.map((p, idx) => {
+        const gmap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.jpName)}`;
+        return `
+          <div class="place-row ${activePlaceId === p.id ? 'active' : ''}" style="cursor:pointer;" onclick="focusPlaceOnMap('${p.id}')">
+            <span class="place-dot" style="background:${p.color};">${currentMapDay !== 'none' ? (idx + 1) : p.icon}</span>
+            <div class="place-info">
+              <div class="place-day" style="color:${p.color};">${p.dayLabel}</div>
+              <div class="place-name">${p.name}</div>
+              <div class="place-note">${p.note}</div>
+              <a class="gmap-link" href="${gmap}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">📍 구글 지도 ↗</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function focusPlaceOnMap(id) {
+      const p = MAP_PLACES.find(i => i.id === id);
+      const m = markerRegistry[id];
+      if (!p || !m || !travelMap) return;
+      activePlaceId = id;
+      travelMap.flyTo([p.lat, p.lng], 16, { duration: 0.6 });
+      setTimeout(() => m.openPopup(), 350);
+      renderMapPlaceList(getFilteredMapPlaces());
+    }
+    function focusHakataTenjin() { if (travelMap) travelMap.flyTo([33.5905, 130.4090], 14, { duration: 0.6 }); }
+    function fitAllVisibleMarkers() {
+      if (!travelMap) return;
+      const places = getFilteredMapPlaces();
+      if (places.length) travelMap.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { padding: [42, 42], maxZoom: 15 });
+    }
+
+    // Live GPS Tracking (works on HTTPS e.g. GitHub Pages / Safari)
+    let gpsWatchId = null;
+    let userGpsMarker = null;
+    let userGpsCircle = null;
+    let lastUserCoords = null;
+
+    function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function toggleLiveGPS() {
+      if (!navigator.geolocation) {
+        showToast('이 브라우저에서는 위치 추적을 지원하지 않습니다.', '⚠️');
+        return;
+      }
+      if (gpsWatchId !== null) {
+        stopLiveGPS();
+        return;
+      }
+      const btn = document.getElementById('gps-toggle-btn');
+      const bar = document.getElementById('gps-status-bar');
+      const txt = document.getElementById('gps-status-text');
+      btn.style.background = '#2563EB';
+      btn.style.color = '#FFFFFF';
+      btn.style.borderColor = '#2563EB';
+      btn.textContent = '📡 위치 추적 중 (끄기)';
+      bar.classList.add('active');
+      txt.textContent = '📡 GPS 위치 확인 중... (아이폰 위치 권한을 허용해 주세요)';
+
+      let firstFix = true;
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+          lastUserCoords = [lat, lng];
+          if (!travelMap) return;
+
+          if (!userGpsMarker) {
+            const gpsIcon = L.divIcon({
+              className: '',
+              html: '<div class="gps-dot-wrap"><div class="gps-dot-pulse"></div><div class="gps-dot-core"></div></div>',
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            });
+            userGpsMarker = L.marker([lat, lng], { icon: gpsIcon, zIndexOffset: 1000 })
+              .bindPopup('<strong>📍 현재 내 위치</strong>')
+              .addTo(travelMap);
+            userGpsCircle = L.circle([lat, lng], {
+              radius: Math.min(accuracy || 30, 500),
+              color: '#2563EB',
+              fillColor: '#3B82F6',
+              fillOpacity: 0.14,
+              weight: 1.5
+            }).addTo(travelMap);
+          } else {
+            userGpsMarker.setLatLng([lat, lng]);
+            userGpsCircle.setLatLng([lat, lng]).setRadius(Math.min(accuracy || 30, 500));
+          }
+
+          // Find nearest trip place
+          let nearest = null, minDist = Infinity;
+          MAP_PLACES.forEach(p => {
+            const d = calcDistanceMeters(lat, lng, p.lat, p.lng);
+            if (d < minDist) { minDist = d; nearest = p; }
+          });
+          const distStr = minDist >= 1000 ? `${(minDist / 1000).toFixed(1)}km` : `${Math.round(minDist)}m`;
+          txt.textContent = nearest
+            ? `📍 내 위치 실시간 표시 중 (오차 ±${Math.round(accuracy)}m) · 가장 가까운 장소: ${nearest.name} (${distStr})`
+            : `📍 내 위치 실시간 표시 중 (오차 ±${Math.round(accuracy)}m)`;
+
+          if (firstFix) {
+            firstFix = false;
+            travelMap.flyTo([lat, lng], 16, { duration: 0.7 });
+          }
+        },
+        err => {
+          const msg = err.code === 1
+            ? '위치 권한이 거부되었습니다. 아이폰 설정 > Safari > 위치에서 허용해 주세요.'
+            : '현재 위치를 가져올 수 없습니다. 실외 또는 HTTPS 웹 주소에서 다시 시도해 주세요.';
+          txt.textContent = '⚠️ ' + msg;
+          showToast('위치 정보를 가져오지 못했습니다.', '⚠️');
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function stopLiveGPS() {
+      if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      if (userGpsMarker && travelMap) { travelMap.removeLayer(userGpsMarker); userGpsMarker = null; }
+      if (userGpsCircle && travelMap) { travelMap.removeLayer(userGpsCircle); userGpsCircle = null; }
+      lastUserCoords = null;
+      const btn = document.getElementById('gps-toggle-btn');
+      const bar = document.getElementById('gps-status-bar');
+      btn.style.background = '#EFF6FF';
+      btn.style.color = '#1D4ED8';
+      btn.style.borderColor = '#93C5FD';
+      btn.textContent = '📍 내 위치 추적';
+      bar.classList.remove('active');
+      showToast('실시간 위치 추적을 종료했습니다.', '📍');
+    }
+
+    function centerOnUserGPS() {
+      if (lastUserCoords && travelMap) {
+        travelMap.flyTo(lastUserCoords, 16, { duration: 0.6 });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderChecklist();
+      syncShoppingUI();
+      updateHeaderProgress();
+      updateBudgetCalc();
+    });
+  </script>
+</body>
+</html>
